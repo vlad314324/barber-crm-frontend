@@ -3,7 +3,7 @@ import { Settings as SettingsIcon, Clock, Lock, Save, Check, Link2, Palette, Sen
 import api, { authApi, settingsImageApi } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useLocale } from '../i18n/LocaleContext';
-import { ShopSettings, WorkingDay } from '../api/types';
+import { BookingFieldMode, BookingFields, ShopSettings, WorkingDay } from '../api/types';
 import { getErrorMessage } from '../utils/errors';
 import { getSiteUrl } from '../utils/siteUrl';
 import { getPasswordError } from '../utils/passwordValidation';
@@ -20,6 +20,21 @@ type Tab = 'general' | 'booking' | 'notifications' | 'security';
 
 // Варіанти «Мінімальний час до запису», хв (Settings.bookingMinLeadMinutes).
 const LEAD_OPTIONS = [0, 30, 60, 120, 180, 240, 360, 720, 1440];
+
+// Додаткові поля форми бронювання (Settings.bookingFields) і їхні режими.
+const BOOKING_FIELD_KEYS = ['birthday', 'instagram', 'comment'] as const;
+const BOOKING_FIELD_MODES: BookingFieldMode[] = ['off', 'optional', 'required'];
+const BOOKING_FIELD_LABEL_KEYS: Record<keyof BookingFields, string> = {
+  birthday: 'settings.bookingFieldBirthday',
+  instagram: 'settings.bookingFieldInstagram',
+  comment: 'settings.bookingFieldComment',
+};
+const BOOKING_FIELD_MODE_LABEL_KEYS: Record<BookingFieldMode, string> = {
+  off: 'settings.bookingFieldOff',
+  optional: 'settings.bookingFieldOptional',
+  required: 'settings.bookingFieldRequired',
+};
+const DEFAULT_BOOKING_FIELDS: BookingFields = { birthday: 'off', instagram: 'off', comment: 'off' };
 
 const Settings = () => {
   const { user, salonSlug } = useAuth();
@@ -43,6 +58,7 @@ const Settings = () => {
     bookingOpenUntil: '',
     bookingMinLeadMinutes: 0,
     reviewRequestsEnabled: true,
+    bookingFields: { ...DEFAULT_BOOKING_FIELDS },
   });
 
   const [passwords, setPasswords] = useState({
@@ -81,6 +97,7 @@ const Settings = () => {
         bookingOpenUntil: data.bookingOpenUntil || '',
         bookingMinLeadMinutes: data.bookingMinLeadMinutes || 0,
         reviewRequestsEnabled: data.reviewRequestsEnabled !== false,
+        bookingFields: { ...DEFAULT_BOOKING_FIELDS, ...(data.bookingFields || {}) },
       });
     }).catch(err => {
       setLoadError(getErrorMessage(err) || t('settings.loadError'));
@@ -446,6 +463,40 @@ const Settings = () => {
                   ))}
                 </select>
                 <p className="text-xs text-ink-muted mt-1.5">{t('settings.fieldBookingMinLeadHint')}</p>
+              </div>
+              <div>
+                <p className="field-label">{t('settings.bookingFieldsTitle')}</p>
+                <div className="space-y-2">
+                  {BOOKING_FIELD_KEYS.map(key => {
+                    const current = settings.bookingFields?.[key] || 'off';
+                    return (
+                      <div key={key} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-3">
+                        <span className="text-sm text-ink">{t(BOOKING_FIELD_LABEL_KEYS[key])}</span>
+                        <div role="radiogroup" aria-label={t(BOOKING_FIELD_LABEL_KEYS[key])}
+                          className="inline-flex rounded-sm border border-line overflow-hidden self-start sm:self-auto">
+                          {BOOKING_FIELD_MODES.map(mode => (
+                            <button
+                              key={mode}
+                              type="button"
+                              role="radio"
+                              aria-checked={current === mode}
+                              onClick={() => setSettings(prev => ({
+                                ...prev,
+                                bookingFields: { ...DEFAULT_BOOKING_FIELDS, ...prev.bookingFields, [key]: mode },
+                              }))}
+                              className={`px-3 py-1.5 text-xs font-medium border-l border-line first:border-l-0 transition-colors ${
+                                current === mode ? 'bg-brand text-white' : 'bg-surface text-ink-secondary hover:bg-canvas'
+                              }`}
+                            >
+                              {t(BOOKING_FIELD_MODE_LABEL_KEYS[mode])}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="text-xs text-ink-muted mt-1.5">{t('settings.bookingFieldsHint')}</p>
               </div>
               <div>
                 <label className="field-label">{t('settings.fieldDurationUnit')}</label>

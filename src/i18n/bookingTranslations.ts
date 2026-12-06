@@ -96,6 +96,11 @@ interface BookingDict {
     telegramHint: string;
     telegramLinked: string;
     invalidEmail: string;
+    birthdayLabel: string;
+    instagramLabel: string;
+    commentLabel: string;
+    commentPlaceholder: string;
+    optionalSuffix: string;
     fillAll: string;
     bookingError: string;
     minutes: string;
@@ -187,6 +192,11 @@ const uk: BookingDict = {
     telegramHint: 'Підтвердження, нагадування за 24 год і за 2 год, зміни запису',
     telegramLinked: 'Нагадування надійдуть у Telegram',
     invalidEmail: 'Введіть коректний email (наприклад: ivan@gmail.com)',
+    birthdayLabel: 'Дата народження',
+    instagramLabel: 'Instagram',
+    commentLabel: 'Коментар до запису',
+    commentPlaceholder: 'Побажання майстру, наприклад «як минулого разу»',
+    optionalSuffix: 'необов\'язково',
     fillAll: 'Заповніть всі поля',
     bookingError: 'Помилка при бронюванні',
     minutes: 'хв',
@@ -278,6 +288,11 @@ const en: BookingDict = {
     telegramHint: 'Confirmation, reminders 24 h and 2 h before, booking changes',
     telegramLinked: 'Reminders will arrive in Telegram',
     invalidEmail: 'Enter a valid email (e.g. john@gmail.com)',
+    birthdayLabel: 'Date of birth',
+    instagramLabel: 'Instagram',
+    commentLabel: 'Comment',
+    commentPlaceholder: 'Wishes for the master, e.g. «same as last time»',
+    optionalSuffix: 'optional',
     fillAll: 'Please fill in all fields',
     bookingError: 'Error while booking',
     minutes: 'min',
@@ -369,6 +384,11 @@ const cs: BookingDict = {
     telegramHint: 'Potvrzení, připomínky 24 h a 2 h předem, změny rezervace',
     telegramLinked: 'Připomínky přijdou do Telegramu',
     invalidEmail: 'Zadejte platný email (např. jan@gmail.com)',
+    birthdayLabel: 'Datum narození',
+    instagramLabel: 'Instagram',
+    commentLabel: 'Poznámka k rezervaci',
+    commentPlaceholder: 'Přání pro mistra, např. «jako minule»',
+    optionalSuffix: 'nepovinné',
     fillAll: 'Vyplňte prosím všechna pole',
     bookingError: 'Chyba při rezervaci',
     minutes: 'min',
@@ -460,6 +480,11 @@ const pl: BookingDict = {
     telegramHint: 'Potwierdzenie, przypomnienia 24 h i 2 h przed wizytą, zmiany rezerwacji',
     telegramLinked: 'Przypomnienia przyjdą na Telegram',
     invalidEmail: 'Podaj poprawny email (np. jan@gmail.com)',
+    birthdayLabel: 'Data urodzenia',
+    instagramLabel: 'Instagram',
+    commentLabel: 'Komentarz do wizyty',
+    commentPlaceholder: 'Życzenia dla mistrza, np. «jak ostatnio»',
+    optionalSuffix: 'opcjonalnie',
     fillAll: 'Wypełnij wszystkie pola',
     bookingError: 'Błąd podczas rezerwacji',
     minutes: 'min',
@@ -551,6 +576,11 @@ const de: BookingDict = {
     telegramHint: 'Bestätigung, Erinnerungen 24 h und 2 h vor dem Termin, Änderungen der Buchung',
     telegramLinked: 'Erinnerungen kommen per Telegram',
     invalidEmail: 'Bitte geben Sie eine gültige E-Mail ein (z. B. max@gmail.com)',
+    birthdayLabel: 'Geburtsdatum',
+    instagramLabel: 'Instagram',
+    commentLabel: 'Kommentar zur Buchung',
+    commentPlaceholder: 'Wünsche an den Meister, z. B. «wie beim letzten Mal»',
+    optionalSuffix: 'optional',
     fillAll: 'Bitte füllen Sie alle Felder aus',
     bookingError: 'Fehler bei der Buchung',
     minutes: 'Min.',

@@ -1213,9 +1213,13 @@ const isDayOff = (emp: Employee, date: Date): boolean => {
               {editAppt.notes && editAppt.notes.length > 0 ? (
                 <div className="space-y-2 max-h-40 overflow-y-auto mb-2 pr-1">
                   {editAppt.notes.map((n, i) => (
-                    <div key={n._id || i} className="bg-canvas-soft rounded-sm p-2 text-sm">
+                    <div key={n._id || i} className={`rounded-sm p-2 text-sm ${n.authorRole === 'client' ? 'bg-amber-50 border border-amber-200' : 'bg-canvas-soft'}`}>
                       <div className="flex justify-between items-baseline mb-0.5 gap-2">
-                        <span className="font-medium text-ink">{n.authorName}</span>
+                        <span className="font-medium text-ink">
+                          {n.authorName}
+                          {/* Коментар, залишений клієнтом на сторінці бронювання */}
+                          {n.authorRole === 'client' && <span className="ml-1.5 text-xs font-normal text-amber-700">· {t('appointments.clientComment')}</span>}
+                        </span>
                         <span className="text-xs text-ink-muted shrink-0">
                           {new Date(n.createdAt).toLocaleString(lang === 'uk' ? 'uk-UA' : 'en-US')}
                         </span>
