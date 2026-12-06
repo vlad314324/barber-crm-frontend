@@ -469,6 +469,16 @@ export interface ShopSettings {
   bookingMinLeadMinutes?: number;
   // Запрошувати клієнтів залишити відгук після візиту «Виконано»
   reviewRequestsEnabled?: boolean;
+  // Додаткові поля форми бронювання (режим для кожного)
+  bookingFields?: BookingFields;
+}
+
+// Режим додаткового поля публічної форми бронювання
+export type BookingFieldMode = 'off' | 'optional' | 'required';
+export interface BookingFields {
+  birthday: BookingFieldMode;
+  instagram: BookingFieldMode;
+  comment: BookingFieldMode;
 }
 
 // Публічний підмножина ShopSettings, яку віддає /booking/settings
@@ -498,4 +508,6 @@ export interface PublicBookingSettings {
   bookingOpenUntil?: string;
   // Мінімум хвилин до візиту для онлайн-запису (0 — без обмеження)
   bookingMinLeadMinutes?: number;
+  // Додаткові поля форми бронювання (режим для кожного)
+  bookingFields?: BookingFields;
 }

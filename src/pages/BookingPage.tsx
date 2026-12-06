@@ -14,7 +14,7 @@ import { tReview } from '../i18n/reviewTranslations';
 import LanguageToggle from '../components/LanguageToggle';
 import LocationMap from '../components/LocationMap';
 import { getErrorMessage, getErrorCode } from '../utils/errors';
-import { PublicBookingSettings } from '../api/types';
+import { BookingFields, PublicBookingSettings } from '../api/types';
 import { formatPriceRange, discounted } from '../utils/money';
 import PriceTag from '../components/booking/PriceTag';
 import MasterReviewsSheet from '../components/booking/MasterReviewsSheet';
@@ -185,6 +185,10 @@ const BookingPage = () => {
   const [clientPhone, setClientPhone] = useState('');
   const [clientEmail, setClientEmail] = useState('');
   const [messagingConsent, setMessagingConsent] = useState(false);
+  // Додаткові поля форми — показуються за налаштуваннями салону (bookingFields).
+  const [clientBirthday, setClientBirthday]   = useState('');
+  const [clientInstagram, setClientInstagram] = useState('');
+  const [clientComment, setClientComment]     = useState('');
 
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState('');
@@ -554,8 +558,22 @@ const BookingPage = () => {
     }
   };
 
+  // Режими додаткових полів (Settings.bookingFields): off — поле не показуємо.
+  const fieldModes: BookingFields = {
+    birthday: branding?.bookingFields?.birthday || 'off',
+    instagram: branding?.bookingFields?.instagram || 'off',
+    comment: branding?.bookingFields?.comment || 'off',
+  };
+  const extraValues: Record<keyof BookingFields, string> = { birthday: clientBirthday, instagram: clientInstagram, comment: clientComment };
+  const missingExtra = (Object.keys(fieldModes) as (keyof BookingFields)[])
+    .some(key => fieldModes[key] === 'required' && !extraValues[key].trim());
+  const contactsIncomplete = !clientName || !clientPhone || !clientEmail || missingExtra;
+  const fieldLabel = (key: keyof BookingFields) =>
+    `${t(`booking.${key}Label`)}${fieldModes[key] === 'required' ? ' *' : ` (${t('booking.optionalSuffix')})`}`;
+  const todayIso = new Date().toISOString().slice(0, 10);
+
   const handleSubmit = async (withoutGift = false) => {
-    if (!clientName || !clientPhone || !clientEmail) { setError(t('booking.fillAll')); return; }
+    if (contactsIncomplete) { setError(t('booking.fillAll')); return; }
     if (!validateEmail(clientEmail)) return;
     const useGift = !withoutGift && giftInRange && gift ? gift.token : undefined;
     if (withoutGift) setGift(null);
@@ -569,6 +587,9 @@ const BookingPage = () => {
         clientName,
         clientPhone,
         clientEmail,
+        clientBirthday: fieldModes.birthday !== 'off' && clientBirthday ? clientBirthday : undefined,
+        clientInstagram: fieldModes.instagram !== 'off' && clientInstagram.trim() ? clientInstagram.trim() : undefined,
+        clientComment: fieldModes.comment !== 'off' && clientComment.trim() ? clientComment.trim() : undefined,
         // Лише коли чекбокс показано: інакше бекенд не чіпає наявну згоду.
         messagingConsent: branding?.messagingEnabled ? messagingConsent : undefined,
         // Мова інтерфейсу сторінки — нею прийде лист-підтвердження й нагадування.
@@ -657,6 +678,7 @@ const BookingPage = () => {
             setSelectedServices([]); setSelectedEmployee(employees.length === 1 ? employees[0] : null);
             setSelectedDate(''); setSelectedTime('');
             setClientName(''); setClientPhone(''); setClientEmail('');
+            setClientBirthday(''); setClientInstagram(''); setClientComment('');
           }}
           className="btn btn-primary">
           {t('booking.bookAgain')}
@@ -1073,9 +1095,53 @@ const BookingPage = () => {
               />
               {emailError && <p className="text-xs text-red-500 mt-1">{emailError}</p>}
             </div>
+            {fieldModes.birthday !== 'off' && (
+              <div>
+                <label className="field-label" htmlFor="clientBirthday">{fieldLabel('birthday')}</label>
+                <input
+                  id="clientBirthday"
+                  type="date"
+                  value={clientBirthday}
+                  max={todayIso}
+                  min="1900-01-01"
+                  onChange={e => setClientBirthday(e.target.value)}
+                  className="field-input py-3"
+                />
+              </div>
+            )}
+            {fieldModes.instagram !== 'off' && (
+              <div>
+                <label className="field-label" htmlFor="clientInstagram">{fieldLabel('instagram')}</label>
+                <input
+                  id="clientInstagram"
+                  type="text"
+                  value={clientInstagram}
+                  onChange={e => setClientInstagram(e.target.value)}
+                  placeholder="@nickname"
+                  maxLength={100}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  className="field-input py-3"
+                />
+              </div>
+            )}
+            {fieldModes.comment !== 'off' && (
+              <div>
+                <label className="field-label" htmlFor="clientComment">{fieldLabel('comment')}</label>
+                <textarea
+                  id="clientComment"
+                  value={clientComment}
+                  onChange={e => setClientComment(e.target.value)}
+                  placeholder={t('booking.commentPlaceholder')}
+                  maxLength={500}
+                  rows={3}
+                  className="field-input py-3 resize-none"
+                />
+              </div>
+            )}
           </div>
           <button
-            disabled={!clientName || !clientPhone || !clientEmail}
+            disabled={contactsIncomplete}
             onClick={() => {
               if (!validateEmail(clientEmail)) return;
               setScreen('confirm');
@@ -1115,6 +1181,9 @@ const BookingPage = () => {
             <div className="border-t border-line pt-3 text-sm text-ink-muted">
               <p>{clientName} • {clientPhone}</p>
               {clientEmail && <p>{clientEmail}</p>}
+              {fieldModes.birthday !== 'off' && clientBirthday && <p>{t('booking.birthdayLabel')}: {clientBirthday.split('-').reverse().join('.')}</p>}
+              {fieldModes.instagram !== 'off' && clientInstagram.trim() && <p>Instagram: {clientInstagram.trim()}</p>}
+              {fieldModes.comment !== 'off' && clientComment.trim() && <p className="italic whitespace-pre-line">«{clientComment.trim()}»</p>}
             </div>
           </div>
           {error && (
