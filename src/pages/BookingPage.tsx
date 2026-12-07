@@ -188,10 +188,14 @@ const BookingPage = () => {
   const [clientBirthday, setClientBirthday]   = useState('');
   const [clientInstagram, setClientInstagram] = useState('');
   const [clientComment, setClientComment]     = useState('');
-  // Згода на SMS — плашкою внизу екрана (як для cookie), а не чекбоксом у формі.
-  // Вибір пам'ятаємо для салону; null — клієнт ще не відповів (плашка видима,
-  // бекенд наявну згоду не чіпає).
+  // Вибір клієнта щодо SMS — плашкою внизу екрана, а не чекбоксом у формі.
+  // Це налаштування, а не згода за GDPR: підтвердження й нагадування мають
+  // підставу «виконання договору» (ст. 6(1)(b)). Вибір пам'ятаємо для салону;
+  // null — клієнт ще не відповів (плашка видима, бекенд наявний вибір не чіпає).
   const smsConsentKey = `bookingSmsConsent:${salonSlug}`;
+  // Інформація про обробку даних (ст. 13 GDPR) — у новій вкладці, щоб не
+  // втратити заповнену форму.
+  const privacyUrl = `/book/${salonSlug}/privacy?lang=${lang}`;
   const [smsChoice, setSmsChoice] = useState<'yes' | 'no' | null>(() => {
     try {
       const v = localStorage.getItem(`bookingSmsConsent:${salonSlug}`);
@@ -1152,6 +1156,10 @@ const BookingPage = () => {
             className="btn btn-primary w-full mt-6 py-3">
             {t('booking.next')}
           </button>
+          <p className="text-xs text-ink-muted mt-3 text-center">
+            {t('booking.formPrivacyNote', { salon: branding?.shopName || '' })}{' '}
+            <a href={privacyUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">{t('booking.privacyLink')}</a>
+          </p>
         </div>
       )}
 
@@ -1210,7 +1218,8 @@ const BookingPage = () => {
         <div role="dialog" aria-live="polite" className="fixed inset-x-0 bottom-0 z-50 p-3 sm:p-4 pointer-events-none">
           <div className="pointer-events-auto max-w-xl mx-auto bg-surface border border-line rounded-md shadow-lg p-4 flex flex-col sm:flex-row sm:items-center gap-3">
             <p className="text-sm text-ink-secondary flex-1">
-              {t('booking.smsBannerText', { salon: branding.shopName })}
+              {t('booking.smsBannerText')}{' '}
+              <a href={privacyUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">{t('booking.privacyLink')}</a>
             </p>
             <div className="flex gap-2 shrink-0">
               <button type="button" onClick={() => chooseSms('no')} className="btn btn-secondary">

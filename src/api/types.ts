@@ -499,6 +499,8 @@ export interface BookingFields {
 // Публічний підмножина ShopSettings, яку віддає /booking/settings
 export interface PublicBookingSettings {
   shopName: string;
+  // Контактний email салону (для сторінки обробки даних).
+  email?: string;
   timezone?: string;
   messagingEnabled?: boolean;
   coverImageUrl?: string;
