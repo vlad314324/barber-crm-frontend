@@ -184,11 +184,24 @@ const BookingPage = () => {
   const [clientName, setClientName]   = useState('');
   const [clientPhone, setClientPhone] = useState('');
   const [clientEmail, setClientEmail] = useState('');
-  const [messagingConsent, setMessagingConsent] = useState(false);
   // Додаткові поля форми — показуються за налаштуваннями салону (bookingFields).
   const [clientBirthday, setClientBirthday]   = useState('');
   const [clientInstagram, setClientInstagram] = useState('');
   const [clientComment, setClientComment]     = useState('');
+  // Згода на SMS — плашкою внизу екрана (як для cookie), а не чекбоксом у формі.
+  // Вибір пам'ятаємо для салону; null — клієнт ще не відповів (плашка видима,
+  // бекенд наявну згоду не чіпає).
+  const smsConsentKey = `bookingSmsConsent:${salonSlug}`;
+  const [smsChoice, setSmsChoice] = useState<'yes' | 'no' | null>(() => {
+    try {
+      const v = localStorage.getItem(`bookingSmsConsent:${salonSlug}`);
+      return v === 'yes' || v === 'no' ? v : null;
+    } catch { return null; }
+  });
+  const chooseSms = (v: 'yes' | 'no') => {
+    setSmsChoice(v);
+    try { localStorage.setItem(smsConsentKey, v); } catch { /* не критично */ }
+  };
 
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState('');
@@ -590,8 +603,8 @@ const BookingPage = () => {
         clientBirthday: fieldModes.birthday !== 'off' && clientBirthday ? clientBirthday : undefined,
         clientInstagram: fieldModes.instagram !== 'off' && clientInstagram.trim() ? clientInstagram.trim() : undefined,
         clientComment: fieldModes.comment !== 'off' && clientComment.trim() ? clientComment.trim() : undefined,
-        // Лише коли чекбокс показано: інакше бекенд не чіпає наявну згоду.
-        messagingConsent: branding?.messagingEnabled ? messagingConsent : undefined,
+        // Лише коли клієнт відповів на плашку: інакше бекенд не чіпає наявну згоду.
+        messagingConsent: branding?.messagingEnabled && smsChoice ? smsChoice === 'yes' : undefined,
         // Мова інтерфейсу сторінки — нею прийде лист-підтвердження й нагадування.
         lang,
         giftToken: useGift,
@@ -1068,17 +1081,6 @@ const BookingPage = () => {
                 onChange={(val) => setClientPhone(val || '')}
                 className="phone-input"
               />
-              {branding?.messagingEnabled && (
-                <label className="flex items-start gap-2 text-sm text-ink-secondary mt-2">
-                  <input
-                    type="checkbox"
-                    className="mt-0.5"
-                    checked={messagingConsent}
-                    onChange={e => setMessagingConsent(e.target.checked)}
-                  />
-                  <span>{t('booking.messagingConsent', { salon: branding.shopName })}</span>
-                </label>
-              )}
             </div>
             <div>
               <label className="field-label">{t('booking.emailLabel')}</label>
@@ -1202,6 +1204,23 @@ const BookingPage = () => {
           <button onClick={() => handleSubmit()} disabled={loading} className="btn btn-primary w-full py-3">
             {loading ? t('booking.booking') : t('booking.confirmBtn')}
           </button>
+        </div>
+      )}
+      {branding?.messagingEnabled && smsChoice === null && (
+        <div role="dialog" aria-live="polite" className="fixed inset-x-0 bottom-0 z-50 p-3 sm:p-4 pointer-events-none">
+          <div className="pointer-events-auto max-w-xl mx-auto bg-surface border border-line rounded-md shadow-lg p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+            <p className="text-sm text-ink-secondary flex-1">
+              {t('booking.smsBannerText', { salon: branding.shopName })}
+            </p>
+            <div className="flex gap-2 shrink-0">
+              <button type="button" onClick={() => chooseSms('no')} className="btn btn-secondary">
+                {t('booking.smsBannerDecline')}
+              </button>
+              <button type="button" onClick={() => chooseSms('yes')} className="btn btn-primary">
+                {t('booking.smsBannerAccept')}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

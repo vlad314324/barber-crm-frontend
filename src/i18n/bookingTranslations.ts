@@ -79,7 +79,9 @@ interface BookingDict {
     nameLabel: string;
     namePlaceholder: string;
     phoneLabel: string;
-    messagingConsent: string;
+    smsBannerText: string;
+    smsBannerAccept: string;
+    smsBannerDecline: string;
     emailLabel: string;
     next: string;
     back: string;
@@ -175,7 +177,9 @@ const uk: BookingDict = {
     nameLabel: "Ім'я *",
     namePlaceholder: 'Іван Петренко',
     phoneLabel: 'Телефон *',
-    messagingConsent: 'Погоджуюсь отримувати від {{salon}} SMS-сповіщення про мій запис',
+    smsBannerText: '{{salon}} може надсилати вам SMS з підтвердженням і нагадуванням про запис.',
+    smsBannerAccept: 'Погоджуюсь',
+    smsBannerDecline: 'Ні, дякую',
     emailLabel: 'Email *',
     next: 'Далі',
     back: 'Назад',
@@ -271,7 +275,9 @@ const en: BookingDict = {
     nameLabel: 'Name *',
     namePlaceholder: 'John Smith',
     phoneLabel: 'Phone *',
-    messagingConsent: 'I agree to receive SMS notifications about my booking from {{salon}}',
+    smsBannerText: '{{salon}} can text you a confirmation and a reminder about your booking.',
+    smsBannerAccept: 'I agree',
+    smsBannerDecline: 'No, thanks',
     emailLabel: 'Email *',
     next: 'Next',
     back: 'Back',
@@ -367,7 +373,9 @@ const cs: BookingDict = {
     nameLabel: 'Jméno *',
     namePlaceholder: 'Jan Novák',
     phoneLabel: 'Telefon *',
-    messagingConsent: 'Souhlasím se zasíláním SMS oznámení o mé rezervaci od {{salon}}',
+    smsBannerText: '{{salon}} vám může poslat SMS s potvrzením a připomínkou rezervace.',
+    smsBannerAccept: 'Souhlasím',
+    smsBannerDecline: 'Ne, děkuji',
     emailLabel: 'Email *',
     next: 'Další',
     back: 'Zpět',
@@ -463,7 +471,9 @@ const pl: BookingDict = {
     nameLabel: 'Imię i nazwisko *',
     namePlaceholder: 'Jan Kowalski',
     phoneLabel: 'Telefon *',
-    messagingConsent: 'Zgadzam się na otrzymywanie od {{salon}} powiadomień SMS o mojej rezerwacji',
+    smsBannerText: '{{salon}} może wysyłać Ci SMS z potwierdzeniem i przypomnieniem o wizycie.',
+    smsBannerAccept: 'Zgadzam się',
+    smsBannerDecline: 'Nie, dziękuję',
     emailLabel: 'Email *',
     next: 'Dalej',
     back: 'Wstecz',
@@ -559,7 +569,9 @@ const de: BookingDict = {
     nameLabel: 'Vor- und Nachname *',
     namePlaceholder: 'Max Mustermann',
     phoneLabel: 'Telefon *',
-    messagingConsent: 'Ich bin einverstanden, von {{salon}} SMS-Benachrichtigungen zu meiner Buchung zu erhalten',
+    smsBannerText: '{{salon}} kann Ihnen eine SMS mit Bestätigung und Erinnerung an Ihren Termin senden.',
+    smsBannerAccept: 'Einverstanden',
+    smsBannerDecline: 'Nein, danke',
     emailLabel: 'E-Mail *',
     next: 'Weiter',
     back: 'Zurück',
