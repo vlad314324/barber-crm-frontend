@@ -525,4 +525,30 @@ export interface PublicBookingSettings {
   bookingMinLeadMinutes?: number;
   // Додаткові поля форми бронювання (режим для кожного)
   bookingFields?: BookingFields;
+  // Онлайн-запис вимкнено (неоплачена підписка салону)
+  bookingDisabled?: boolean;
+}
+
+// Підписка салону (GET /billing)
+export type BillingPlan = 'solo' | 'studio';
+export type BillingInterval = 'month' | 'year';
+export type BillingStatus = 'trialing' | 'active' | 'past_due' | 'grace' | 'read_only';
+export interface BillingInfo {
+  status: BillingStatus;
+  access: 'full' | 'grace' | 'read_only';
+  plan: BillingPlan | null;
+  effectivePlan: BillingPlan;
+  interval: BillingInterval | null;
+  trialing: boolean;
+  trialEndsAt: string | null;
+  subscriptionExpiresAt: string | null;
+  readOnlyFrom: string | null;
+  stripeStatus: string | null;
+  hasStripeCustomer: boolean;
+  hasLiveSubscription: boolean;
+  masters: { active: number; limit: number };
+  planLimits: Record<BillingPlan, number>;
+  onlinePaymentsEnabled: boolean;
+  // Суми зі Stripe (центи); null — ціну не налаштовано
+  prices: Record<BillingPlan, Record<BillingInterval, { amount: number | null; currency: string | null } | null>>;
 }

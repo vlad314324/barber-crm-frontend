@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router';
+import BillingTab from '../components/settings/BillingTab';
 import { Settings as SettingsIcon, Clock, Lock, Save, Check, Link2, Palette, Send, X, MessageSquare } from 'lucide-react';
 import api, { authApi, settingsImageApi } from '../api';
 import { useAuth } from '../context/AuthContext';
@@ -16,7 +18,7 @@ import { TIMEZONES } from '../constants/timezones';
 
 const DAY_KEYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
 
-type Tab = 'general' | 'booking' | 'notifications' | 'security';
+type Tab = 'general' | 'booking' | 'notifications' | 'security' | 'billing';
 
 // Варіанти «Мінімальний час до запису», хв (Settings.bookingMinLeadMinutes).
 const LEAD_OPTIONS = [0, 30, 60, 120, 180, 240, 360, 720, 1440];
@@ -43,7 +45,11 @@ const Settings = () => {
   const DAYS = DAY_KEYS.map(key => ({ key, label: t(`settings.days.${key}`) }));
 
   const isAdmin = user?.role === 'admin';
-  const [activeTab, setActiveTab] = useState<Tab>(isAdmin ? 'general' : 'notifications');
+  // ?tab=billing — посилання з банера підписки і повернення зі Stripe.
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState<Tab>(
+    isAdmin && searchParams.get('tab') === 'billing' ? 'billing' : isAdmin ? 'general' : 'notifications'
+  );
 
   const [settings, setSettings] = useState<ShopSettings>({
     shopName: '', address: '', phone: '', email: '',
@@ -294,12 +300,13 @@ const Settings = () => {
       </h1>
 
       {/* Tabs — "Загальне"/"Бронювання" редагує лише admin (PUT /settings admin-only на бекенді) */}
-      <div className="flex gap-1 bg-canvas-soft p-1 rounded-sm w-fit">
+      <div className="flex flex-wrap gap-1 bg-canvas-soft p-1 rounded-sm w-fit">
         {(isAdmin ? [
           ['general', t('settings.tabGeneral')],
           ['booking', t('settings.tabBookingPage')],
           ['notifications', t('settings.tabNotifications')],
           ['security', t('settings.tabSecurity')],
+          ['billing', t('billing.tab')],
         ] as const : [
           ['notifications', t('settings.tabNotifications')],
           ['security', t('settings.tabSecurity')],
@@ -311,6 +318,8 @@ const Settings = () => {
           </button>
         ))}
       </div>
+
+      {activeTab === 'billing' && isAdmin && <BillingTab />}
 
       {/* Заклад: загальна інформація + години роботи */}
       {activeTab === 'general' && (

@@ -3,6 +3,7 @@ import { Outlet } from 'react-router';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import { SettingsProvider } from '../context/SettingsContext';
+import BillingBanner from './BillingBanner';
 
 const Layout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -36,6 +37,7 @@ const Layout = () => {
       <div className="flex flex-col flex-1 overflow-hidden">
         <Header onToggleSidebar={toggleSidebar} />
         <main className="flex-1 overflow-y-auto overflow-x-hidden bg-canvas p-4 md:p-6">
+          <BillingBanner />
           <Outlet />
         </main>
       </div>

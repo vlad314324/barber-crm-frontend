@@ -1,11 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { User, Plus, Star, Scissors, Pencil, UserX, UserCheck, ChevronUp, ChevronDown } from 'lucide-react';
 import { employeeApi, reviewApi, clientApi, serviceApi, authApi } from '../api';
 import { Employee, Client, Review, Service } from '../api/types';
 import Modal from '../components/Modal';
 import { useLocale } from '../i18n/LocaleContext';
-import { getErrorMessage } from '../utils/errors';
+import { getErrorCode, getErrorMessage } from '../utils/errors';
 import { getPasswordError } from '../utils/passwordValidation';
 import { missingFields, errorFieldClass } from '../utils/formValidation';
 import PhoneInput from '../components/PhoneInput';
@@ -64,6 +64,7 @@ const defaultForm = {
 
 const Employees = () => {
   const { t, lang } = useLocale();
+  const navigate = useNavigate();
   const currency = useShopCurrency();
   const rangesEnabled = useShopServiceRangesEnabled();
   const bookingLanguages = useShopBookingLanguages();
@@ -249,8 +250,16 @@ const Employees = () => {
       setIsModalOpen(false);
       fetchEmployees();
     } catch (err) {
-      alert(getErrorMessage(err) || t('employees.saveError'));
+      if (!offerUpgrade(err)) alert(getErrorMessage(err) || t('employees.saveError'));
     } finally { setSaving(false); }
+  };
+
+  // Ліміт тарифу (Соло — 1 майстер, Студія — 5): пояснення від сервера і
+  // пропозиція відкрити налаштування підписки.
+  const offerUpgrade = (err: unknown) => {
+    if (getErrorCode(err) !== 'PLAN_MASTER_LIMIT') return false;
+    if (confirm(`${getErrorMessage(err) || ''}\n\n${t('billing.limitGoToBilling')}`)) navigate('/settings?tab=billing');
+    return true;
   };
 
   const handleDeactivate = async (id: string) => {
@@ -265,7 +274,9 @@ const Employees = () => {
     try {
       const updated = await employeeApi.reactivate(id);
       setEmployees(p => p.map(e => e._id === id ? updated : e));
-    } catch (err) { alert(getErrorMessage(err) || t('employees.reactivateError')); }
+    } catch (err) {
+      if (!offerUpgrade(err)) alert(getErrorMessage(err) || t('employees.reactivateError'));
+    }
   };
 
   // ── create / manage login ───────────────────────────────────────────────────

@@ -28,6 +28,8 @@ const SalonDetailModal = ({ salon, onClose, onUpdated }: SalonDetailModalProps) 
 
   const [paidAt, setPaidAt] = useState(salon.subscriptionPaidAt ? salon.subscriptionPaidAt.slice(0, 10) : todayStr());
   const [periodDays, setPeriodDays] = useState(salon.subscriptionPeriodDays || 30);
+  // '' — тариф не змінювати
+  const [plan, setPlan] = useState<'' | 'solo' | 'studio'>('');
   const [subSaving, setSubSaving] = useState(false);
   const [subError, setSubError] = useState('');
 
@@ -45,7 +47,7 @@ const SalonDetailModal = ({ salon, onClose, onUpdated }: SalonDetailModalProps) 
     setSubSaving(true);
     setSubError('');
     try {
-      const updated = await platformAuthApi.updateSubscription(salon.id, { paidAt, periodDays: Number(periodDays) });
+      const updated = await platformAuthApi.updateSubscription(salon.id, { paidAt, periodDays: Number(periodDays), ...(plan ? { plan } : {}) });
       onUpdated(updated);
     } catch (err) {
       setSubError(getErrorMessage(err) || 'Error');
@@ -97,6 +99,13 @@ const SalonDetailModal = ({ salon, onClose, onUpdated }: SalonDetailModalProps) 
         {/* Підписка */}
         <div className="pt-5 border-t border-line">
           <h3 className="text-sm font-semibold text-ink mb-3">{t('platformAdmin.subscriptionTitle')}</h3>
+          <p className="text-sm text-ink-secondary mb-3">
+            {t('platformAdmin.planLabel')}: <span className="font-medium text-ink">{salon.plan ? t(salon.plan === 'solo' ? 'billing.planSolo' : 'billing.planStudio') : '—'}</span>
+            {salon.billingInterval && <span className="text-ink-muted"> · {t(salon.billingInterval === 'year' ? 'billing.yearly' : 'billing.monthly')}</span>}
+            {salon.billingStatus && <> · {t(`platformAdmin.billingStatus_${salon.billingStatus}`)}</>}
+            {salon.trialEndsAt && salon.billingStatus === 'trialing' && <> · {t('platformAdmin.trialEndsLabel')} {new Date(salon.trialEndsAt).toLocaleDateString(locale)}</>}
+            {salon.stripeStatus && <span className="text-ink-muted"> · Stripe: {salon.stripeStatus}</span>}
+          </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="field-label">{t('platformAdmin.paidAtLabel')}</label>
@@ -106,6 +115,14 @@ const SalonDetailModal = ({ salon, onClose, onUpdated }: SalonDetailModalProps) 
               <label className="field-label">{t('platformAdmin.periodLabel')}</label>
               <input type="number" min={1} className="field-input py-2.5" value={periodDays} onChange={e => setPeriodDays(Number(e.target.value))} />
             </div>
+          </div>
+          <div className="mt-3">
+            <label className="field-label">{t('platformAdmin.planLabel')}</label>
+            <select className="field-input py-2.5" value={plan} onChange={e => setPlan(e.target.value as '' | 'solo' | 'studio')}>
+              <option value="">{t('platformAdmin.planKeep')}</option>
+              <option value="solo">{t('billing.planSolo')}</option>
+              <option value="studio">{t('billing.planStudio')}</option>
+            </select>
           </div>
           <div className="flex flex-wrap gap-2 mt-2">
             {PRESETS.map(p => (

@@ -88,6 +88,13 @@ export interface PlatformSalon {
   subscriptionPaidAt?: string;
   subscriptionPeriodDays?: number;
   subscriptionExpiresAt?: string;
+  // Тариф і стан підписки (Stripe або ручна оплата)
+  plan?: 'solo' | 'studio' | null;
+  billingInterval?: 'month' | 'year' | null;
+  trialEndsAt?: string | null;
+  stripeStatus?: string | null;
+  billingStatus?: 'trialing' | 'active' | 'past_due' | 'grace' | 'read_only';
+  access?: 'full' | 'grace' | 'read_only';
   messaging: PlatformSalonMessaging;
   comments: PlatformSalonComment[];
   deactivatedAt?: string;
@@ -221,7 +228,7 @@ export const platformAuthApi = {
   createInvitation: async (email: string): Promise<CreatedInvitation> =>
     (await platformApi.post('/invitations', { email })).data,
 
-  updateSubscription: async (id: string, data: { paidAt: string; periodDays: number }): Promise<PlatformSalon> =>
+  updateSubscription: async (id: string, data: { paidAt: string; periodDays: number; plan?: 'solo' | 'studio' }): Promise<PlatformSalon> =>
     (await platformApi.put(`/salons/${id}/subscription`, data)).data,
 
   updateMessaging: async (id: string, data: PlatformSalonMessaging): Promise<PlatformSalon> =>
