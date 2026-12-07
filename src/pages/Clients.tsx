@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Users, Plus, Search, Send, MessageSquare, Mail, Pencil, Trash2, Download, Upload, MoreVertical, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Cake } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
-import { clientApi } from '../api';
+import api, { clientApi } from '../api';
 import { Client, ClientChannel, ImportResult } from '../api/types';
 import Modal from '../components/Modal';
 import PhoneInput from '../components/PhoneInput';
@@ -28,6 +28,12 @@ const Clients = () => {
   const { t } = useLocale();
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
+  // Платна опція SMS салону: без неї фільтр і значок SMS не показуємо.
+  const [smsEnabled, setSmsEnabled] = useState(false);
+  useEffect(() => {
+    if (!isAdmin) return;
+    api.get('/settings/messaging-usage').then(r => setSmsEnabled(!!r.data?.enabled)).catch(() => setSmsEnabled(false));
+  }, [isAdmin]);
   const [searchParams] = useSearchParams();
   // ?birthdays=1 — перехід з картки "Найближчі дні народження" на дашборді.
   const [birthdaysOpen, setBirthdaysOpen] = useState(() => searchParams.get('birthdays') === '1');
@@ -260,7 +266,7 @@ const Clients = () => {
           </div>
           <div className="flex flex-wrap items-center gap-2 mt-3">
             <span className="text-xs text-ink-muted mr-1">{t('clients.channelFilterLabel')}:</span>
-            {([null, ...CHANNELS] as (ClientChannel | null)[]).map((c) => (
+            {([null, ...CHANNELS.filter(c => (smsEnabled ? c !== 'none' : c !== 'sms'))] as (ClientChannel | null)[]).map((c) => (
               <button
                 key={c || 'all'}
                 type="button"
@@ -310,7 +316,7 @@ const Clients = () => {
                         <div className="flex items-center gap-1.5 text-sm font-medium text-ink">
                           {client.name}
                           {client.telegramLinked && <span title={t('clients.channelTelegramHint')}><Send className="h-3.5 w-3.5 text-sky-500" /></span>}
-                          {client.notifyConsentAt && <span title={t('clients.channelSmsHint')}><MessageSquare className="h-3.5 w-3.5 text-emerald-600" /></span>}
+                          {smsEnabled && !client.telegramLinked && <span title={t('clients.channelSmsHint')}><MessageSquare className="h-3.5 w-3.5 text-emerald-600" /></span>}
                           {hasRealEmail(client.email) && <span title={t('clients.channelEmailHint')}><Mail className="h-3.5 w-3.5 text-ink-muted" /></span>}
                         </div>
                         <div className="text-sm text-ink-muted">{client.email}</div>

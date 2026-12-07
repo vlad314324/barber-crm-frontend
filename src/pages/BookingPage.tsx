@@ -191,13 +191,6 @@ const BookingPage = () => {
   // Інформація про обробку даних (ст. 13 GDPR) — у новій вкладці, щоб не
   // втратити заповнену форму.
   const privacyUrl = `/book/${salonSlug}/privacy?lang=${lang}`;
-  // SMS-підтвердження й нагадування — частина послуги (ст. 6(1)(b) GDPR),
-  // тож окремої плашки-вибору більше немає: хто записався онлайн, отримує SMS,
-  // якщо салон їх увімкнув. Виняток — ті, хто раніше натиснув «Ні» в старій
-  // плашці (значення 'no' в localStorage), — їхній вибір поважаємо.
-  const smsOptedOut = (() => {
-    try { return localStorage.getItem(`bookingSmsConsent:${salonSlug}`) === 'no'; } catch { return false; }
-  })();
 
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState('');
@@ -599,8 +592,6 @@ const BookingPage = () => {
         clientBirthday: fieldModes.birthday !== 'off' && clientBirthday ? clientBirthday : undefined,
         clientInstagram: fieldModes.instagram !== 'off' && clientInstagram.trim() ? clientInstagram.trim() : undefined,
         clientComment: fieldModes.comment !== 'off' && clientComment.trim() ? clientComment.trim() : undefined,
-        // Лише коли салон має SMS: інакше бекенд не чіпає збережений вибір.
-        messagingConsent: branding?.messagingEnabled ? !smsOptedOut : undefined,
         // Мова інтерфейсу сторінки — нею прийде лист-підтвердження й нагадування.
         lang,
         giftToken: useGift,

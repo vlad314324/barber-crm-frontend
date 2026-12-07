@@ -6,8 +6,6 @@ import type { BookingLang } from '../i18n/bookingTranslations';
 export interface Client {
   // Клієнт підписаний на Telegram-сповіщення в цьому салоні (лише GET /clients/:id).
   telegramLinked?: boolean;
-  // Коли клієнт погодився на SMS на сторінці запису (порожнє — згоди немає).
-  notifyConsentAt?: string | null;
   _id: string;
   name: string;
   phone: string;
