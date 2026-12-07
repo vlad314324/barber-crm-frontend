@@ -1,8 +1,8 @@
 import { BookingLang } from './bookingTranslations';
 
 // Інформація про обробку персональних даних для клієнтів салону (ст. 13 GDPR):
-// публічна сторінка /book/:salonSlug/privacy, посилання на неї — у формі
-// запису й у плашці SMS. {{salon}} — назва салону.
+// публічна сторінка /book/:salonSlug/privacy, посилання на неї — під кнопкою
+// підтвердження запису. {{salon}} — назва салону.
 // Список постачальників і регіонів має відповідати реальній інфраструктурі
 // Hirnix: MongoDB Atlas (AWS eu-north-1), API на Render (us-west1),
 // фронт на Vercel, Brevo, BulkGate, TurboSMS, Telegram.
@@ -42,14 +42,13 @@ export const privacyTranslations: Record<BookingLang, PrivacyDict> = {
         list: [
           'ім\'я, телефон і email;',
           'дату народження, Instagram і коментар до запису — якщо салон їх запитує;',
-          'дані запису (послуги, майстер, дата й час) та історію відвідувань;',
-          'ваш вибір щодо SMS-сповіщень.',
+          'дані запису (послуги, майстер, дата й час) та історію відвідувань.',
         ],
       },
       {
         title: 'Навіщо і на якій підставі',
         list: [
-          'Запис, підтвердження, нагадування, повідомлення про перенесення чи скасування (email, SMS, Telegram) — щоб надати послугу, на яку ви записалися (ст. 6(1)(b) GDPR). SMS надсилаються, лише якщо ви обрали «Так».',
+          'Запис, підтвердження, нагадування, повідомлення про перенесення чи скасування (email, SMS, Telegram) — щоб надати послугу, на яку ви записалися (ст. 6(1)(b) GDPR). SMS надсилаються, якщо салон користується SMS-сповіщеннями.',
           'Картка клієнта та історія візитів — законний інтерес салону (ст. 6(1)(f) GDPR) і облікові обов\'язки за законом (ст. 6(1)(c) GDPR).',
           'Привітання з днем народження, персональні знижки й прохання залишити відгук — законний інтерес салону щодо власних клієнтів (ст. 6(1)(f) GDPR). Від них можна відмовитися будь-коли, написавши салону.',
         ],
@@ -112,14 +111,13 @@ export const privacyTranslations: Record<BookingLang, PrivacyDict> = {
         list: [
           'name, phone and email;',
           'date of birth, Instagram and a booking comment, if the salon asks for them;',
-          'booking details (services, specialist, date and time) and visit history;',
-          'your choice about SMS notifications.',
+          'booking details (services, specialist, date and time) and visit history.',
         ],
       },
       {
         title: 'Why and on what legal basis',
         list: [
-          'Booking, confirmation, reminders and notices about rescheduling or cancellation (email, SMS, Telegram): to provide the service you booked (Art. 6(1)(b) GDPR). SMS are sent only if you chose “Yes”.',
+          'Booking, confirmation, reminders and notices about rescheduling or cancellation (email, SMS, Telegram): to provide the service you booked (Art. 6(1)(b) GDPR). SMS are sent if the salon uses SMS notifications.',
           'Client record and visit history: the salon\'s legitimate interest (Art. 6(1)(f) GDPR) and legal accounting obligations (Art. 6(1)(c) GDPR).',
           'Birthday greetings, personal discounts and review requests: the salon\'s legitimate interest in its own clients (Art. 6(1)(f) GDPR). You can opt out at any time by writing to the salon.',
         ],
@@ -182,14 +180,13 @@ export const privacyTranslations: Record<BookingLang, PrivacyDict> = {
         list: [
           'jméno, telefon a e-mail;',
           'datum narození, Instagram a komentář k rezervaci, pokud o ně salon žádá;',
-          'údaje o rezervaci (služby, specialista, datum a čas) a historii návštěv;',
-          'vaši volbu ohledně SMS oznámení.',
+          'údaje o rezervaci (služby, specialista, datum a čas) a historii návštěv.',
         ],
       },
       {
         title: 'Proč a na jakém právním základě',
         list: [
-          'Rezervace, potvrzení, připomínky a oznámení o přesunutí či zrušení (e-mail, SMS, Telegram): abychom vám poskytli rezervovanou službu (čl. 6 odst. 1 písm. b) GDPR). SMS posíláme jen tehdy, pokud jste zvolili „Ano“.',
+          'Rezervace, potvrzení, připomínky a oznámení o přesunutí či zrušení (e-mail, SMS, Telegram): abychom vám poskytli rezervovanou službu (čl. 6 odst. 1 písm. b) GDPR). SMS posíláme, pokud salon SMS oznámení používá.',
           'Karta klienta a historie návštěv: oprávněný zájem salonu (čl. 6 odst. 1 písm. f) GDPR) a zákonné účetní povinnosti (čl. 6 odst. 1 písm. c) GDPR).',
           'Přání k narozeninám, osobní slevy a žádosti o recenzi: oprávněný zájem salonu vůči vlastním klientům (čl. 6 odst. 1 písm. f) GDPR). Kdykoli je můžete odmítnout zprávou salonu.',
         ],
@@ -252,14 +249,13 @@ export const privacyTranslations: Record<BookingLang, PrivacyDict> = {
         list: [
           'imię, telefon i e-mail;',
           'datę urodzenia, Instagram i komentarz do rezerwacji, jeśli salon o nie prosi;',
-          'dane rezerwacji (usługi, specjalista, data i godzina) oraz historię wizyt;',
-          'Twój wybór dotyczący powiadomień SMS.',
+          'dane rezerwacji (usługi, specjalista, data i godzina) oraz historię wizyt.',
         ],
       },
       {
         title: 'W jakim celu i na jakiej podstawie',
         list: [
-          'Rezerwacja, potwierdzenie, przypomnienia i powiadomienia o przełożeniu lub odwołaniu (e-mail, SMS, Telegram): aby wykonać usługę, na którą się zapisałeś (art. 6 ust. 1 lit. b RODO). SMS wysyłamy tylko wtedy, gdy wybrałeś „Tak”.',
+          'Rezerwacja, potwierdzenie, przypomnienia i powiadomienia o przełożeniu lub odwołaniu (e-mail, SMS, Telegram): aby wykonać usługę, na którą się zapisałeś (art. 6 ust. 1 lit. b RODO). SMS wysyłamy, jeśli salon korzysta z powiadomień SMS.',
           'Karta klienta i historia wizyt: prawnie uzasadniony interes salonu (art. 6 ust. 1 lit. f RODO) oraz obowiązki księgowe wynikające z przepisów (art. 6 ust. 1 lit. c RODO).',
           'Życzenia urodzinowe, rabaty osobiste i prośby o opinię: prawnie uzasadniony interes salonu wobec własnych klientów (art. 6 ust. 1 lit. f RODO). Możesz z nich zrezygnować w każdej chwili, pisząc do salonu.',
         ],
@@ -322,14 +318,13 @@ export const privacyTranslations: Record<BookingLang, PrivacyDict> = {
         list: [
           'Name, Telefonnummer und E-Mail;',
           'Geburtsdatum, Instagram und Kommentar zur Buchung, falls der Salon danach fragt;',
-          'Buchungsdaten (Leistungen, Mitarbeiter, Datum und Uhrzeit) und Besuchshistorie;',
-          'Ihre Wahl zu SMS-Benachrichtigungen.',
+          'Buchungsdaten (Leistungen, Mitarbeiter, Datum und Uhrzeit) und Besuchshistorie.',
         ],
       },
       {
         title: 'Zweck und Rechtsgrundlage',
         list: [
-          'Buchung, Bestätigung, Erinnerungen und Mitteilungen über Verschiebung oder Absage (E-Mail, SMS, Telegram): zur Erbringung der gebuchten Leistung (Art. 6 Abs. 1 lit. b DSGVO). SMS werden nur gesendet, wenn Sie „Ja“ gewählt haben.',
+          'Buchung, Bestätigung, Erinnerungen und Mitteilungen über Verschiebung oder Absage (E-Mail, SMS, Telegram): zur Erbringung der gebuchten Leistung (Art. 6 Abs. 1 lit. b DSGVO). SMS werden gesendet, wenn der Salon SMS-Benachrichtigungen nutzt.',
           'Kundenkartei und Besuchshistorie: berechtigtes Interesse des Salons (Art. 6 Abs. 1 lit. f DSGVO) und gesetzliche Aufbewahrungspflichten (Art. 6 Abs. 1 lit. c DSGVO).',
           'Geburtstagsgrüße, persönliche Rabatte und Bitten um Bewertung: berechtigtes Interesse des Salons gegenüber eigenen Kunden (Art. 6 Abs. 1 lit. f DSGVO). Sie können jederzeit widersprechen, indem Sie dem Salon schreiben.',
         ],

@@ -79,10 +79,6 @@ interface BookingDict {
     nameLabel: string;
     namePlaceholder: string;
     phoneLabel: string;
-    smsBannerText: string;
-    smsBannerAccept: string;
-    smsBannerDecline: string;
-    privacyLink: string;
     confirmPrivacyBefore: string;
     confirmPrivacyLink: string;
     confirmPrivacyAfter: string;
@@ -181,10 +177,6 @@ const uk: BookingDict = {
     nameLabel: "Ім'я *",
     namePlaceholder: 'Іван Петренко',
     phoneLabel: 'Телефон *',
-    smsBannerText: 'Надсилати вам SMS з підтвердженням і нагадуванням про запис?',
-    smsBannerAccept: 'Так',
-    smsBannerDecline: 'Ні',
-    privacyLink: 'Як обробляються дані',
     confirmPrivacyBefore: 'Натискаючи «{{button}}», ви підтверджуєте, що ознайомилися з',
     confirmPrivacyLink: 'інформацією про обробку персональних даних',
     confirmPrivacyAfter: '.',
@@ -283,10 +275,6 @@ const en: BookingDict = {
     nameLabel: 'Name *',
     namePlaceholder: 'John Smith',
     phoneLabel: 'Phone *',
-    smsBannerText: 'Send you an SMS with a confirmation and a reminder about your booking?',
-    smsBannerAccept: 'Yes',
-    smsBannerDecline: 'No',
-    privacyLink: 'How your data is processed',
     confirmPrivacyBefore: 'By clicking “{{button}}”, you confirm that you have read the',
     confirmPrivacyLink: 'information on personal data processing',
     confirmPrivacyAfter: '.',
@@ -385,10 +373,6 @@ const cs: BookingDict = {
     nameLabel: 'Jméno *',
     namePlaceholder: 'Jan Novák',
     phoneLabel: 'Telefon *',
-    smsBannerText: 'Poslat vám SMS s potvrzením a připomínkou rezervace?',
-    smsBannerAccept: 'Ano',
-    smsBannerDecline: 'Ne',
-    privacyLink: 'Jak zpracováváme údaje',
     confirmPrivacyBefore: 'Kliknutím na „{{button}}“ potvrzujete, že jste se seznámili s',
     confirmPrivacyLink: 'informacemi o zpracování osobních údajů',
     confirmPrivacyAfter: '.',
@@ -487,10 +471,6 @@ const pl: BookingDict = {
     nameLabel: 'Imię i nazwisko *',
     namePlaceholder: 'Jan Kowalski',
     phoneLabel: 'Telefon *',
-    smsBannerText: 'Wysłać Ci SMS z potwierdzeniem i przypomnieniem o wizycie?',
-    smsBannerAccept: 'Tak',
-    smsBannerDecline: 'Nie',
-    privacyLink: 'Jak przetwarzamy dane',
     confirmPrivacyBefore: 'Klikając „{{button}}”, potwierdzasz, że zapoznałeś się z',
     confirmPrivacyLink: 'informacjami o przetwarzaniu danych osobowych',
     confirmPrivacyAfter: '.',
@@ -589,10 +569,6 @@ const de: BookingDict = {
     nameLabel: 'Vor- und Nachname *',
     namePlaceholder: 'Max Mustermann',
     phoneLabel: 'Telefon *',
-    smsBannerText: 'Möchten Sie eine SMS mit Bestätigung und Erinnerung an Ihren Termin erhalten?',
-    smsBannerAccept: 'Ja',
-    smsBannerDecline: 'Nein',
-    privacyLink: 'Wie wir Daten verarbeiten',
     confirmPrivacyBefore: 'Mit Klick auf „{{button}}“ bestätigen Sie, dass Sie die',
     confirmPrivacyLink: 'Informationen zur Verarbeitung personenbezogener Daten',
     confirmPrivacyAfter: 'gelesen haben.',

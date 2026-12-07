@@ -188,24 +188,16 @@ const BookingPage = () => {
   const [clientBirthday, setClientBirthday]   = useState('');
   const [clientInstagram, setClientInstagram] = useState('');
   const [clientComment, setClientComment]     = useState('');
-  // Вибір клієнта щодо SMS — плашкою внизу екрана, а не чекбоксом у формі.
-  // Це налаштування, а не згода за GDPR: підтвердження й нагадування мають
-  // підставу «виконання договору» (ст. 6(1)(b)). Вибір пам'ятаємо для салону;
-  // null — клієнт ще не відповів (плашка видима, бекенд наявний вибір не чіпає).
-  const smsConsentKey = `bookingSmsConsent:${salonSlug}`;
   // Інформація про обробку даних (ст. 13 GDPR) — у новій вкладці, щоб не
   // втратити заповнену форму.
   const privacyUrl = `/book/${salonSlug}/privacy?lang=${lang}`;
-  const [smsChoice, setSmsChoice] = useState<'yes' | 'no' | null>(() => {
-    try {
-      const v = localStorage.getItem(`bookingSmsConsent:${salonSlug}`);
-      return v === 'yes' || v === 'no' ? v : null;
-    } catch { return null; }
-  });
-  const chooseSms = (v: 'yes' | 'no') => {
-    setSmsChoice(v);
-    try { localStorage.setItem(smsConsentKey, v); } catch { /* не критично */ }
-  };
+  // SMS-підтвердження й нагадування — частина послуги (ст. 6(1)(b) GDPR),
+  // тож окремої плашки-вибору більше немає: хто записався онлайн, отримує SMS,
+  // якщо салон їх увімкнув. Виняток — ті, хто раніше натиснув «Ні» в старій
+  // плашці (значення 'no' в localStorage), — їхній вибір поважаємо.
+  const smsOptedOut = (() => {
+    try { return localStorage.getItem(`bookingSmsConsent:${salonSlug}`) === 'no'; } catch { return false; }
+  })();
 
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState('');
@@ -607,8 +599,8 @@ const BookingPage = () => {
         clientBirthday: fieldModes.birthday !== 'off' && clientBirthday ? clientBirthday : undefined,
         clientInstagram: fieldModes.instagram !== 'off' && clientInstagram.trim() ? clientInstagram.trim() : undefined,
         clientComment: fieldModes.comment !== 'off' && clientComment.trim() ? clientComment.trim() : undefined,
-        // Лише коли клієнт відповів на плашку: інакше бекенд не чіпає наявну згоду.
-        messagingConsent: branding?.messagingEnabled && smsChoice ? smsChoice === 'yes' : undefined,
+        // Лише коли салон має SMS: інакше бекенд не чіпає збережений вибір.
+        messagingConsent: branding?.messagingEnabled ? !smsOptedOut : undefined,
         // Мова інтерфейсу сторінки — нею прийде лист-підтвердження й нагадування.
         lang,
         giftToken: useGift,
@@ -1215,24 +1207,6 @@ const BookingPage = () => {
             <a href={privacyUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">{t('booking.confirmPrivacyLink')}</a>
             {t('booking.confirmPrivacyAfter').startsWith('.') ? '' : ' '}{t('booking.confirmPrivacyAfter')}
           </p>
-        </div>
-      )}
-      {branding?.messagingEnabled && smsChoice === null && (
-        <div role="dialog" aria-live="polite" className="fixed inset-x-0 bottom-0 z-50 p-3 sm:p-4 pointer-events-none">
-          <div className="pointer-events-auto max-w-xl mx-auto bg-surface border border-line rounded-md shadow-lg p-4 flex flex-col sm:flex-row sm:items-center gap-3">
-            <p className="text-sm text-ink-secondary flex-1">
-              {t('booking.smsBannerText')}{' '}
-              <a href={privacyUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">{t('booking.privacyLink')}</a>
-            </p>
-            <div className="flex gap-2 shrink-0">
-              <button type="button" onClick={() => chooseSms('no')} className="btn btn-secondary">
-                {t('booking.smsBannerDecline')}
-              </button>
-              <button type="button" onClick={() => chooseSms('yes')} className="btn btn-primary">
-                {t('booking.smsBannerAccept')}
-              </button>
-            </div>
-          </div>
         </div>
       )}
     </div>
