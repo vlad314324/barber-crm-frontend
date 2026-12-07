@@ -148,6 +148,15 @@ export interface Notification {
   // type: 'new_review'
   employee?: string;
   rating?: number;
+  // type: 'client_update' — дані з форми запису, що відрізняються від картки.
+  changes?: ClientUpdateChange[];
+  resolution?: 'applied' | 'dismissed' | null;
+}
+
+export interface ClientUpdateChange {
+  field: 'name' | 'email' | 'instagram' | 'birthday';
+  from: string;
+  to: string;
 }
 
 // GET /clients/birthdays — найближчі дні народження клієнтів.

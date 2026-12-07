@@ -8,6 +8,7 @@ import BookingNotificationRow from './BookingNotificationRow';
 import BirthdayNotificationRow from './BirthdayNotificationRow';
 import ReviewNotificationRow from './ReviewNotificationRow';
 import ServiceRequestNotificationRow from './ServiceRequestNotificationRow';
+import ClientUpdateNotificationRow from './ClientUpdateNotificationRow';
 
 const POLL_INTERVAL_MS = 60000;
 
@@ -37,6 +38,10 @@ const NotificationsMenu = () => {
 
   const markRead = (id: string) => {
     setNotifications(prev => prev.map(n => (n._id === id ? { ...n, isRead: true } : n)));
+  };
+
+  const replace = (updated: Notification) => {
+    setNotifications(prev => prev.map(n => (n._id === updated._id ? updated : n)));
   };
 
   return (
@@ -74,6 +79,9 @@ const NotificationsMenu = () => {
                 }
                 if (n.type === 'service_change_request' || n.type === 'service_change_reviewed') {
                   return <ServiceRequestNotificationRow key={n._id} notification={n} onRead={markRead} onNavigate={() => setOpen(false)} />;
+                }
+                if (n.type === 'client_update') {
+                  return <ClientUpdateNotificationRow key={n._id} notification={n} onUpdated={replace} onNavigate={() => setOpen(false)} />;
                 }
                 if (n.type === 'birthday') {
                   return <BirthdayNotificationRow key={n._id} notification={n} onRead={markRead} onNavigate={() => setOpen(false)} />;

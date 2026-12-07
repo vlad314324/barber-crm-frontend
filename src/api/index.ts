@@ -191,6 +191,8 @@ export const categoryApi = {
 export const notificationApi = {
   getAll: async (): Promise<Notification[]> => (await api.get('/notifications')).data,
   markRead: async (id: string): Promise<Notification> => (await api.patch(`/notifications/${id}/read`)).data,
+  resolveClientUpdate: async (id: string, action: 'apply' | 'dismiss'): Promise<Notification> =>
+    (await api.post(`/notifications/${id}/client-update`, { action })).data,
 };
 
 export const reviewApi = {
