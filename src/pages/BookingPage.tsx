@@ -1156,10 +1156,6 @@ const BookingPage = () => {
             className="btn btn-primary w-full mt-6 py-3">
             {t('booking.next')}
           </button>
-          <p className="text-xs text-ink-muted mt-3 text-center">
-            {t('booking.formPrivacyNote', { salon: branding?.shopName || '' })}{' '}
-            <a href={privacyUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">{t('booking.privacyLink')}</a>
-          </p>
         </div>
       )}
 
@@ -1212,6 +1208,13 @@ const BookingPage = () => {
           <button onClick={() => handleSubmit()} disabled={loading} className="btn btn-primary w-full py-3">
             {loading ? t('booking.booking') : t('booking.confirmBtn')}
           </button>
+          {/* Підтвердження ознайомлення з інформацією про обробку даних (ст. 13
+              GDPR) — не «згода»: підстава запису — виконання договору. */}
+          <p className="text-xs text-ink-muted mt-3 text-center">
+            {t('booking.confirmPrivacyBefore', { button: t('booking.confirmBtn') })}{' '}
+            <a href={privacyUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">{t('booking.confirmPrivacyLink')}</a>
+            {t('booking.confirmPrivacyAfter').startsWith('.') ? '' : ' '}{t('booking.confirmPrivacyAfter')}
+          </p>
         </div>
       )}
       {branding?.messagingEnabled && smsChoice === null && (

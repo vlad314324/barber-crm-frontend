@@ -83,7 +83,9 @@ interface BookingDict {
     smsBannerAccept: string;
     smsBannerDecline: string;
     privacyLink: string;
-    formPrivacyNote: string;
+    confirmPrivacyBefore: string;
+    confirmPrivacyLink: string;
+    confirmPrivacyAfter: string;
     emailLabel: string;
     next: string;
     back: string;
@@ -183,7 +185,9 @@ const uk: BookingDict = {
     smsBannerAccept: 'Так',
     smsBannerDecline: 'Ні',
     privacyLink: 'Як обробляються дані',
-    formPrivacyNote: 'Ваші дані обробляє {{salon}}, щоб записати вас і нагадати про візит.',
+    confirmPrivacyBefore: 'Натискаючи «{{button}}», ви підтверджуєте, що ознайомилися з',
+    confirmPrivacyLink: 'інформацією про обробку персональних даних',
+    confirmPrivacyAfter: '.',
     emailLabel: 'Email *',
     next: 'Далі',
     back: 'Назад',
@@ -283,7 +287,9 @@ const en: BookingDict = {
     smsBannerAccept: 'Yes',
     smsBannerDecline: 'No',
     privacyLink: 'How your data is processed',
-    formPrivacyNote: '{{salon}} processes your data to book you in and remind you of your visit.',
+    confirmPrivacyBefore: 'By clicking “{{button}}”, you confirm that you have read the',
+    confirmPrivacyLink: 'information on personal data processing',
+    confirmPrivacyAfter: '.',
     emailLabel: 'Email *',
     next: 'Next',
     back: 'Back',
@@ -383,7 +389,9 @@ const cs: BookingDict = {
     smsBannerAccept: 'Ano',
     smsBannerDecline: 'Ne',
     privacyLink: 'Jak zpracováváme údaje',
-    formPrivacyNote: '{{salon}} zpracovává vaše údaje, aby vás objednal a připomněl vám návštěvu.',
+    confirmPrivacyBefore: 'Kliknutím na „{{button}}“ potvrzujete, že jste se seznámili s',
+    confirmPrivacyLink: 'informacemi o zpracování osobních údajů',
+    confirmPrivacyAfter: '.',
     emailLabel: 'Email *',
     next: 'Další',
     back: 'Zpět',
@@ -483,7 +491,9 @@ const pl: BookingDict = {
     smsBannerAccept: 'Tak',
     smsBannerDecline: 'Nie',
     privacyLink: 'Jak przetwarzamy dane',
-    formPrivacyNote: '{{salon}} przetwarza Twoje dane, aby Cię zapisać i przypomnieć o wizycie.',
+    confirmPrivacyBefore: 'Klikając „{{button}}”, potwierdzasz, że zapoznałeś się z',
+    confirmPrivacyLink: 'informacjami o przetwarzaniu danych osobowych',
+    confirmPrivacyAfter: '.',
     emailLabel: 'Email *',
     next: 'Dalej',
     back: 'Wstecz',
@@ -583,7 +593,9 @@ const de: BookingDict = {
     smsBannerAccept: 'Ja',
     smsBannerDecline: 'Nein',
     privacyLink: 'Wie wir Daten verarbeiten',
-    formPrivacyNote: '{{salon}} verarbeitet Ihre Daten, um Ihren Termin zu buchen und Sie daran zu erinnern.',
+    confirmPrivacyBefore: 'Mit Klick auf „{{button}}“ bestätigen Sie, dass Sie die',
+    confirmPrivacyLink: 'Informationen zur Verarbeitung personenbezogener Daten',
+    confirmPrivacyAfter: 'gelesen haben.',
     emailLabel: 'E-Mail *',
     next: 'Weiter',
     back: 'Zurück',
