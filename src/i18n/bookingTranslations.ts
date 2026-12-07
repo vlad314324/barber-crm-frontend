@@ -79,7 +79,9 @@ interface BookingDict {
     nameLabel: string;
     namePlaceholder: string;
     phoneLabel: string;
-    messagingConsent: string;
+    confirmPrivacyBefore: string;
+    confirmPrivacyLink: string;
+    confirmPrivacyAfter: string;
     emailLabel: string;
     next: string;
     back: string;
@@ -176,7 +178,9 @@ const uk: BookingDict = {
     nameLabel: "Ім'я *",
     namePlaceholder: 'Іван Петренко',
     phoneLabel: 'Телефон *',
-    messagingConsent: 'Погоджуюсь отримувати від {{salon}} SMS-сповіщення про мій запис',
+    confirmPrivacyBefore: 'Натискаючи «{{button}}», ви підтверджуєте, що ознайомилися з',
+    confirmPrivacyLink: 'інформацією про обробку персональних даних',
+    confirmPrivacyAfter: '.',
     emailLabel: 'Email *',
     next: 'Далі',
     back: 'Назад',
@@ -273,7 +277,9 @@ const en: BookingDict = {
     nameLabel: 'Name *',
     namePlaceholder: 'John Smith',
     phoneLabel: 'Phone *',
-    messagingConsent: 'I agree to receive SMS notifications about my booking from {{salon}}',
+    confirmPrivacyBefore: 'By clicking “{{button}}”, you confirm that you have read the',
+    confirmPrivacyLink: 'information on personal data processing',
+    confirmPrivacyAfter: '.',
     emailLabel: 'Email *',
     next: 'Next',
     back: 'Back',
@@ -370,7 +376,9 @@ const cs: BookingDict = {
     nameLabel: 'Jméno *',
     namePlaceholder: 'Jan Novák',
     phoneLabel: 'Telefon *',
-    messagingConsent: 'Souhlasím se zasíláním SMS oznámení o mé rezervaci od {{salon}}',
+    confirmPrivacyBefore: 'Kliknutím na „{{button}}“ potvrzujete, že jste se seznámili s',
+    confirmPrivacyLink: 'informacemi o zpracování osobních údajů',
+    confirmPrivacyAfter: '.',
     emailLabel: 'Email *',
     next: 'Další',
     back: 'Zpět',
@@ -467,7 +475,9 @@ const pl: BookingDict = {
     nameLabel: 'Imię i nazwisko *',
     namePlaceholder: 'Jan Kowalski',
     phoneLabel: 'Telefon *',
-    messagingConsent: 'Zgadzam się na otrzymywanie od {{salon}} powiadomień SMS o mojej rezerwacji',
+    confirmPrivacyBefore: 'Klikając „{{button}}”, potwierdzasz, że zapoznałeś się z',
+    confirmPrivacyLink: 'informacjami o przetwarzaniu danych osobowych',
+    confirmPrivacyAfter: '.',
     emailLabel: 'Email *',
     next: 'Dalej',
     back: 'Wstecz',
@@ -564,7 +574,9 @@ const de: BookingDict = {
     nameLabel: 'Vor- und Nachname *',
     namePlaceholder: 'Max Mustermann',
     phoneLabel: 'Telefon *',
-    messagingConsent: 'Ich bin einverstanden, von {{salon}} SMS-Benachrichtigungen zu meiner Buchung zu erhalten',
+    confirmPrivacyBefore: 'Mit Klick auf „{{button}}“ bestätigen Sie, dass Sie die',
+    confirmPrivacyLink: 'Informationen zur Verarbeitung personenbezogener Daten',
+    confirmPrivacyAfter: 'gelesen haben.',
     emailLabel: 'E-Mail *',
     next: 'Weiter',
     back: 'Zurück',

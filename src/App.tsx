@@ -26,6 +26,7 @@ const Settings = lazy(() => import('./pages/Settings'));
 const OnboardingGuide = lazy(() => import('./pages/OnboardingGuide'));
 const BookingPage = lazy(() => import('./pages/BookingPage'));
 const ReviewPage = lazy(() => import('./pages/ReviewPage'));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
 
 function App() {
   return (
@@ -44,6 +45,7 @@ function App() {
           <Route path="/platform-admin" element={<PlatformAdmin />} />
           <Route path="/book" element={<BookingPage />} />
           <Route path="/book/:salonSlug" element={<BookingPage />} />
+          <Route path="/book/:salonSlug/privacy" element={<PrivacyPage />} />
           <Route path="/review/:salonSlug/:token" element={<ReviewPage />} />
 
           <Route path="/" element={

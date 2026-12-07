@@ -184,11 +184,13 @@ const BookingPage = () => {
   const [clientName, setClientName]   = useState('');
   const [clientPhone, setClientPhone] = useState('');
   const [clientEmail, setClientEmail] = useState('');
-  const [messagingConsent, setMessagingConsent] = useState(false);
   // Додаткові поля форми — показуються за налаштуваннями салону (bookingFields).
   const [clientBirthday, setClientBirthday]   = useState('');
   const [clientInstagram, setClientInstagram] = useState('');
   const [clientComment, setClientComment]     = useState('');
+  // Інформація про обробку даних (ст. 13 GDPR) — у новій вкладці, щоб не
+  // втратити заповнену форму.
+  const privacyUrl = `/book/${salonSlug}/privacy?lang=${lang}`;
 
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState('');
@@ -590,8 +592,6 @@ const BookingPage = () => {
         clientBirthday: fieldModes.birthday !== 'off' && clientBirthday ? clientBirthday : undefined,
         clientInstagram: fieldModes.instagram !== 'off' && clientInstagram.trim() ? clientInstagram.trim() : undefined,
         clientComment: fieldModes.comment !== 'off' && clientComment.trim() ? clientComment.trim() : undefined,
-        // Лише коли чекбокс показано: інакше бекенд не чіпає наявну згоду.
-        messagingConsent: branding?.messagingEnabled ? messagingConsent : undefined,
         // Мова інтерфейсу сторінки — нею прийде лист-підтвердження й нагадування.
         lang,
         giftToken: useGift,
@@ -1082,17 +1082,6 @@ const BookingPage = () => {
                 onChange={(val) => setClientPhone(val || '')}
                 className="phone-input"
               />
-              {branding?.messagingEnabled && (
-                <label className="flex items-start gap-2 text-sm text-ink-secondary mt-2">
-                  <input
-                    type="checkbox"
-                    className="mt-0.5"
-                    checked={messagingConsent}
-                    onChange={e => setMessagingConsent(e.target.checked)}
-                  />
-                  <span>{t('booking.messagingConsent', { salon: branding.shopName })}</span>
-                </label>
-              )}
             </div>
             <div>
               <label className="field-label">{t('booking.emailLabel')}</label>
@@ -1216,6 +1205,13 @@ const BookingPage = () => {
           <button onClick={() => handleSubmit()} disabled={loading} className="btn btn-primary w-full py-3">
             {loading ? t('booking.booking') : t('booking.confirmBtn')}
           </button>
+          {/* Підтвердження ознайомлення з інформацією про обробку даних (ст. 13
+              GDPR) — не «згода»: підстава запису — виконання договору. */}
+          <p className="text-xs text-ink-muted mt-3 text-center">
+            {t('booking.confirmPrivacyBefore', { button: t('booking.confirmBtn') })}{' '}
+            <a href={privacyUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">{t('booking.confirmPrivacyLink')}</a>
+            {t('booking.confirmPrivacyAfter').startsWith('.') ? '' : ' '}{t('booking.confirmPrivacyAfter')}
+          </p>
         </div>
       )}
     </div>

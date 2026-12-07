@@ -36,7 +36,11 @@ export interface ClientPageParams {
   search?: string;
   sortBy?: 'name' | 'visits' | 'lastVisit' | 'createdAt';
   sortDir?: 'asc' | 'desc';
+  // Фільтр за доступним каналом сповіщень (бекенд: GET /clients?channel=).
+  channel?: ClientChannel;
 }
+
+export type ClientChannel = 'telegram' | 'sms' | 'email' | 'none';
 
 export interface ClientPageResult {
   clients: Client[];
@@ -148,6 +152,15 @@ export interface Notification {
   // type: 'new_review'
   employee?: string;
   rating?: number;
+  // type: 'client_update' — дані з форми запису, що відрізняються від картки.
+  changes?: ClientUpdateChange[];
+  resolution?: 'applied' | 'dismissed' | null;
+}
+
+export interface ClientUpdateChange {
+  field: 'name' | 'email' | 'instagram' | 'birthday';
+  from: string;
+  to: string;
 }
 
 // GET /clients/birthdays — найближчі дні народження клієнтів.
@@ -484,6 +497,8 @@ export interface BookingFields {
 // Публічний підмножина ShopSettings, яку віддає /booking/settings
 export interface PublicBookingSettings {
   shopName: string;
+  // Контактний email салону (для сторінки обробки даних).
+  email?: string;
   timezone?: string;
   messagingEnabled?: boolean;
   coverImageUrl?: string;

@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Users, Plus, Search, Pencil, Trash2, Download, Upload, MoreVertical, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Cake } from 'lucide-react';
+import { Users, Plus, Search, Send, MessageSquare, Mail, Pencil, Trash2, Download, Upload, MoreVertical, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Cake } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
-import { clientApi } from '../api';
-import { Client, ImportResult } from '../api/types';
+import api, { clientApi } from '../api';
+import { Client, ClientChannel, ImportResult } from '../api/types';
 import Modal from '../components/Modal';
 import PhoneInput from '../components/PhoneInput';
 import BirthdayInput from '../components/BirthdayInput';
@@ -16,18 +16,31 @@ import { missingFields, errorFieldClass } from '../utils/formValidation';
 type SortBy = 'name' | 'visits' | 'lastVisit' | 'createdAt';
 type SortDir = 'asc' | 'desc';
 const PAGE_LIMIT = 25;
+const CHANNELS: ClientChannel[] = ['telegram', 'sms', 'email', 'none'];
+const CHANNEL_KEYS: Record<ClientChannel, string> = {
+  telegram: 'clients.channelTelegram', sms: 'clients.channelSms', email: 'clients.channelEmail', none: 'clients.channelNone',
+};
+// Домен .local не існує — такі адреси вносили, коли справжньої не знали.
+const hasRealEmail = (email?: string) => !!email && !/\.local$/i.test(email.trim());
 const SEARCH_DEBOUNCE_MS = 300;
 
 const Clients = () => {
   const { t } = useLocale();
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
+  // Платна опція SMS салону: без неї фільтр і значок SMS не показуємо.
+  const [smsEnabled, setSmsEnabled] = useState(false);
+  useEffect(() => {
+    if (!isAdmin) return;
+    api.get('/settings/messaging-usage').then(r => setSmsEnabled(!!r.data?.enabled)).catch(() => setSmsEnabled(false));
+  }, [isAdmin]);
   const [searchParams] = useSearchParams();
   // ?birthdays=1 — перехід з картки "Найближчі дні народження" на дашборді.
   const [birthdaysOpen, setBirthdaysOpen] = useState(() => searchParams.get('birthdays') === '1');
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get('q') || '');
   const [debouncedSearch, setDebouncedSearch] = useState(searchTerm);
   const [page, setPage] = useState(1);
+  const [channel, setChannel] = useState<ClientChannel | null>(null);
   const [sortBy, setSortBy] = useState<SortBy>('createdAt');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
 
@@ -75,7 +88,7 @@ const Clients = () => {
   const fetchClients = useCallback(async () => {
     try {
       setLoading(true);
-      const data = await clientApi.getPage({ page, limit: PAGE_LIMIT, search: debouncedSearch, sortBy, sortDir });
+      const data = await clientApi.getPage({ page, limit: PAGE_LIMIT, search: debouncedSearch, sortBy, sortDir, channel: channel || undefined });
       setClients(data.clients);
       setTotal(data.total);
       setTotalPages(data.totalPages);
@@ -85,7 +98,7 @@ const Clients = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, debouncedSearch, sortBy, sortDir, t]);
+  }, [page, debouncedSearch, sortBy, sortDir, channel, t]);
 
   useEffect(() => { fetchClients(); }, [fetchClients]);
 
@@ -251,6 +264,21 @@ const Clients = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
+          <div className="flex flex-wrap items-center gap-2 mt-3">
+            <span className="text-xs text-ink-muted mr-1">{t('clients.channelFilterLabel')}:</span>
+            {([null, ...CHANNELS.filter(c => (smsEnabled ? c !== 'none' : c !== 'sms'))] as (ClientChannel | null)[]).map((c) => (
+              <button
+                key={c || 'all'}
+                type="button"
+                onClick={() => { setChannel(c); setPage(1); }}
+                className={`px-3 py-1 rounded-full text-xs border transition-colors ${channel === c
+                  ? 'bg-brand text-white border-brand'
+                  : 'bg-surface text-ink-secondary border-line hover:bg-canvas-soft'}`}
+              >
+                {c ? t(CHANNEL_KEYS[c]) : t('clients.channelAll')}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="border-t border-line overflow-x-auto overflow-y-auto max-h-[65vh]">
@@ -285,7 +313,12 @@ const Clients = () => {
                         alt={client.name}
                       />
                       <div className="ml-4">
-                        <div className="text-sm font-medium text-ink">{client.name}</div>
+                        <div className="flex items-center gap-1.5 text-sm font-medium text-ink">
+                          {client.name}
+                          {client.telegramLinked && <span title={t('clients.channelTelegramHint')}><Send className="h-3.5 w-3.5 text-sky-500" /></span>}
+                          {smsEnabled && !client.telegramLinked && <span title={t('clients.channelSmsHint')}><MessageSquare className="h-3.5 w-3.5 text-emerald-600" /></span>}
+                          {hasRealEmail(client.email) && <span title={t('clients.channelEmailHint')}><Mail className="h-3.5 w-3.5 text-ink-muted" /></span>}
+                        </div>
                         <div className="text-sm text-ink-muted">{client.email}</div>
                         {client.instagram && <div className="text-xs text-ink-muted">@{client.instagram}</div>}
                       </div>
