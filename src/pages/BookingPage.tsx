@@ -604,6 +604,8 @@ const BookingPage = () => {
       const code = getErrorCode(err);
       if (code && code.startsWith('PROMO_')) {
         setPromoError(t(`gift.errors.${code}`));
+      } else if (code === 'ONLINE_BOOKING_DISABLED') {
+        setError(t('booking.bookingDisabled'));
       } else if (code === 'BOOKING_TOO_SOON') {
         setError(t('booking.tooSoonError', { time: leadLabel }));
       } else {
@@ -734,8 +736,20 @@ const BookingPage = () => {
         </div>
       )}
 
+      {/* Онлайн-запис вимкнено (неоплачена підписка салону) — лише контакти */}
+      {screen === 'menu' && branding?.bookingDisabled && (
+        <div className="max-w-2xl mx-auto px-4 py-6">
+          <div className="ds-card p-6 text-center space-y-3">
+            <p className="text-ink">{t('booking.bookingDisabled')}</p>
+            {branding.phone && (
+              <a href={`tel:${branding.phone.replace(/\s+/g, '')}`} className="btn btn-primary inline-flex">{branding.phone}</a>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Хаб — головне меню */}
-      {screen === 'menu' && (
+      {screen === 'menu' && !branding?.bookingDisabled && (
         <div className="max-w-2xl mx-auto px-4 py-6 space-y-3">
           {branding?.address && (
             <div className="ds-card p-4">

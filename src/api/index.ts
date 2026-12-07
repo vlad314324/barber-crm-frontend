@@ -8,7 +8,8 @@ import type {
   UpdateStaffLoginDto, UpdateStaffLoginResponse,
   ImportResult, ClientPageParams, ClientPageResult, EmployeeStats,
   TelegramLinkCodeResponse, TelegramStatusResponse, ShopSettings,
-  EmployeeBreak, BreakInterval, ClientNote, UpcomingBirthday, BirthdayGreetingInput, DiscountOffer, DiscountOffersInfo, DiscountOfferInput
+  EmployeeBreak, BreakInterval, ClientNote, UpcomingBirthday, BirthdayGreetingInput, DiscountOffer, DiscountOffersInfo, DiscountOfferInput,
+  BillingInfo, BillingPlan, BillingInterval
 } from './types';
 import { getSalonSlug, clearSalonSlug } from '../utils/tenant';
 
@@ -48,6 +49,9 @@ api.interceptors.response.use(
         if (!window.location.pathname.startsWith('/login')) {
           window.location.href = '/login?reason=tenant_mismatch';
         }
+      } else if (code === 'SUBSCRIPTION_READ_ONLY') {
+        // Підписка не оплачена — банер у Layout оновить стан (BillingBanner).
+        window.dispatchEvent(new Event('billing:changed'));
       } else if (error.response.status === 401 && !isLoginRequest) {
         localStorage.removeItem('token');
         if (!window.location.pathname.startsWith('/login')) {
@@ -201,6 +205,14 @@ export const reviewApi = {
   update: async (id: string, data: Partial<CreateReviewDto>): Promise<Review> => (await api.put(`/reviews/${id}`, data)).data,
   setHidden: async (id: string, hidden: boolean): Promise<Review> => (await api.patch(`/reviews/${id}`, { hidden })).data,
   delete: async (id: string): Promise<void> => { await api.delete(`/reviews/${id}`); },
+};
+
+// Підписка салону: стан, оформлення/зміна тарифу (Stripe Checkout) і кабінет Stripe.
+export const billingApi = {
+  get: async (): Promise<BillingInfo> => (await api.get('/billing')).data,
+  checkout: async (plan: BillingPlan, interval: BillingInterval): Promise<{ url?: string; updated?: boolean; billing?: BillingInfo }> =>
+    (await api.post('/billing/checkout', { plan, interval })).data,
+  portal: async (): Promise<{ url: string }> => (await api.post('/billing/portal')).data,
 };
 
 export default api;

@@ -96,6 +96,7 @@ interface BookingDict {
     telegramHint: string;
     telegramLinked: string;
     invalidEmail: string;
+    bookingDisabled: string;
     birthdayLabel: string;
     instagramLabel: string;
     commentLabel: string;
@@ -192,6 +193,7 @@ const uk: BookingDict = {
     telegramHint: 'Підтвердження, нагадування за 24 год і за 2 год, зміни запису',
     telegramLinked: 'Нагадування надійдуть у Telegram',
     invalidEmail: 'Введіть коректний email (наприклад: ivan@gmail.com)',
+    bookingDisabled: 'Онлайн-запис тимчасово недоступний. Зателефонуйте в салон, щоб записатися',
     birthdayLabel: 'Дата народження',
     instagramLabel: 'Instagram',
     commentLabel: 'Коментар до запису',
@@ -288,6 +290,7 @@ const en: BookingDict = {
     telegramHint: 'Confirmation, reminders 24 h and 2 h before, booking changes',
     telegramLinked: 'Reminders will arrive in Telegram',
     invalidEmail: 'Enter a valid email (e.g. john@gmail.com)',
+    bookingDisabled: 'Online booking is temporarily unavailable. Please call the salon to book',
     birthdayLabel: 'Date of birth',
     instagramLabel: 'Instagram',
     commentLabel: 'Comment',
@@ -384,6 +387,7 @@ const cs: BookingDict = {
     telegramHint: 'Potvrzení, připomínky 24 h a 2 h předem, změny rezervace',
     telegramLinked: 'Připomínky přijdou do Telegramu',
     invalidEmail: 'Zadejte platný email (např. jan@gmail.com)',
+    bookingDisabled: 'Online rezervace je dočasně nedostupná. Zavolejte prosím do salonu',
     birthdayLabel: 'Datum narození',
     instagramLabel: 'Instagram',
     commentLabel: 'Poznámka k rezervaci',
@@ -480,6 +484,7 @@ const pl: BookingDict = {
     telegramHint: 'Potwierdzenie, przypomnienia 24 h i 2 h przed wizytą, zmiany rezerwacji',
     telegramLinked: 'Przypomnienia przyjdą na Telegram',
     invalidEmail: 'Podaj poprawny email (np. jan@gmail.com)',
+    bookingDisabled: 'Rezerwacja online jest chwilowo niedostępna. Zadzwoń do salonu, aby się umówić',
     birthdayLabel: 'Data urodzenia',
     instagramLabel: 'Instagram',
     commentLabel: 'Komentarz do wizyty',
@@ -576,6 +581,7 @@ const de: BookingDict = {
     telegramHint: 'Bestätigung, Erinnerungen 24 h und 2 h vor dem Termin, Änderungen der Buchung',
     telegramLinked: 'Erinnerungen kommen per Telegram',
     invalidEmail: 'Bitte geben Sie eine gültige E-Mail ein (z. B. max@gmail.com)',
+    bookingDisabled: 'Online-Buchung ist vorübergehend nicht verfügbar. Bitte rufen Sie den Salon an',
     birthdayLabel: 'Geburtsdatum',
     instagramLabel: 'Instagram',
     commentLabel: 'Kommentar zur Buchung',
