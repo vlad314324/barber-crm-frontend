@@ -90,7 +90,7 @@ export interface PlatformSalon {
   subscriptionExpiresAt?: string;
   // Тариф і стан підписки (Stripe або ручна оплата)
   plan?: 'solo' | 'studio' | null;
-  billingInterval?: 'month' | 'year' | null;
+  billingInterval?: 'month' | 'half_year' | 'year' | null;
   trialEndsAt?: string | null;
   stripeStatus?: string | null;
   billingStatus?: 'trialing' | 'active' | 'past_due' | 'grace' | 'read_only';
