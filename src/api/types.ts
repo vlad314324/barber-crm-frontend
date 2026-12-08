@@ -529,6 +529,33 @@ export interface PublicBookingSettings {
   bookingDisabled?: boolean;
 }
 
+// Баланс повідомлень салону (GET /messaging-credits)
+export type SmsKind = 'confirmation' | 'rescheduled' | 'cancelled' | 'reminder24' | 'reminder2h';
+export interface SmsCreditTx {
+  id: string;
+  type: 'purchase' | 'manual';
+  credits: number;
+  amount: number | null; // мінімальні одиниці валюти (9000 = 90 Kč)
+  currency: string | null;
+  note: string | null;
+  createdAt: string;
+}
+export interface SmsCreditsInfo {
+  enabled: boolean;
+  credits: number;
+  country: string;
+  // Ціна одного повідомлення в мінімальних одиницях (може бути дробовою)
+  price: { amount: number | null; currency: string } | null;
+  purchaseAvailable: boolean;
+  minPurchase: number;
+  maxPurchase: number;
+  quickPacks: number[];
+  lowBalance: number;
+  usedThisMonth: number;
+  kinds: Record<SmsKind, boolean>;
+  history: SmsCreditTx[];
+}
+
 // Підписка салону (GET /billing)
 export type BillingPlan = 'solo' | 'studio';
 export type BillingInterval = 'month' | 'half_year' | 'year';

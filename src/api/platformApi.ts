@@ -59,15 +59,26 @@ export type MessagingKind = 'confirmation' | 'rescheduled' | 'cancelled' | 'remi
 export interface PlatformSalonMessaging {
   enabled: boolean;
   country: MessagingCountry | null;
-  monthlyLimit: number;
+  credits: number; // баланс повідомлень (лише читання; змінюється через grantCredits)
   kinds: Record<MessagingKind, boolean>;
+}
+
+export interface PlatformCreditTx {
+  id: string;
+  type: 'purchase' | 'manual';
+  credits: number;
+  amount: number | null;
+  currency: string | null;
+  note: string | null;
+  createdAt: string;
 }
 
 export interface PlatformSalonMessagingUsage {
   period: string;
   used: number;
-  limit: number;
+  credits: number;
   history: { period: string; used: number }[];
+  creditHistory: PlatformCreditTx[];
   viber: number;
   sms: number;
   failed: number;
@@ -231,8 +242,12 @@ export const platformAuthApi = {
   updateSubscription: async (id: string, data: { paidAt: string; periodDays: number; plan?: 'solo' | 'studio' }): Promise<PlatformSalon> =>
     (await platformApi.put(`/salons/${id}/subscription`, data)).data,
 
-  updateMessaging: async (id: string, data: PlatformSalonMessaging): Promise<PlatformSalon> =>
+  updateMessaging: async (id: string, data: Omit<PlatformSalonMessaging, 'credits'>): Promise<PlatformSalon> =>
     (await platformApi.put(`/salons/${id}/messaging`, data)).data,
+
+  // Нарахувати (+) або списати (−) повідомлення вручну.
+  grantCredits: async (id: string, credits: number, note?: string): Promise<PlatformSalon> =>
+    (await platformApi.post(`/salons/${id}/messaging/credits`, { credits, note })).data,
 
   getSalonMessagingUsage: async (id: string): Promise<PlatformSalonMessagingUsage> =>
     (await platformApi.get(`/salons/${id}/messaging/usage`)).data,

@@ -9,7 +9,7 @@ import type {
   ImportResult, ClientPageParams, ClientPageResult, EmployeeStats,
   TelegramLinkCodeResponse, TelegramStatusResponse, ShopSettings,
   EmployeeBreak, BreakInterval, ClientNote, UpcomingBirthday, BirthdayGreetingInput, DiscountOffer, DiscountOffersInfo, DiscountOfferInput,
-  BillingInfo, BillingPlan, BillingInterval
+  BillingInfo, BillingPlan, BillingInterval, SmsCreditsInfo, SmsKind
 } from './types';
 import { getSalonSlug, clearSalonSlug } from '../utils/tenant';
 
@@ -215,6 +215,15 @@ export const billingApi = {
   checkout: async (plan: BillingPlan, interval: BillingInterval): Promise<{ url?: string; updated?: boolean; billing?: BillingInfo }> =>
     (await api.post('/billing/checkout', { plan, interval })).data,
   portal: async (): Promise<{ url: string }> => (await api.post('/billing/portal')).data,
+};
+
+// Баланс повідомлень (SMS/Viber клієнтам): стан, покупка через Stripe, типи сповіщень.
+export const smsCreditsApi = {
+  get: async (): Promise<SmsCreditsInfo> => (await api.get('/messaging-credits')).data,
+  checkout: async (quantity: number): Promise<{ url: string }> =>
+    (await api.post('/messaging-credits/checkout', { quantity })).data,
+  setKinds: async (kinds: Record<SmsKind, boolean>): Promise<{ kinds: Record<SmsKind, boolean> }> =>
+    (await api.put('/messaging-credits/kinds', { kinds })).data,
 };
 
 export default api;
