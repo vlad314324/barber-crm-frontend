@@ -101,7 +101,7 @@ const SalonDetailModal = ({ salon, onClose, onUpdated }: SalonDetailModalProps) 
           <h3 className="text-sm font-semibold text-ink mb-3">{t('platformAdmin.subscriptionTitle')}</h3>
           <p className="text-sm text-ink-secondary mb-3">
             {t('platformAdmin.planLabel')}: <span className="font-medium text-ink">{salon.plan ? t(salon.plan === 'solo' ? 'billing.planSolo' : 'billing.planStudio') : '—'}</span>
-            {salon.billingInterval && <span className="text-ink-muted"> · {t(salon.billingInterval === 'year' ? 'billing.yearly' : 'billing.monthly')}</span>}
+            {salon.billingInterval && <span className="text-ink-muted"> · {t({ month: 'billing.monthly', half_year: 'billing.halfYearly', year: 'billing.yearly' }[salon.billingInterval])}</span>}
             {salon.billingStatus && <> · {t(`platformAdmin.billingStatus_${salon.billingStatus}`)}</>}
             {salon.trialEndsAt && salon.billingStatus === 'trialing' && <> · {t('platformAdmin.trialEndsLabel')} {new Date(salon.trialEndsAt).toLocaleDateString(locale)}</>}
             {salon.stripeStatus && <span className="text-ink-muted"> · Stripe: {salon.stripeStatus}</span>}

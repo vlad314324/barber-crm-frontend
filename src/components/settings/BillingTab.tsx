@@ -8,6 +8,10 @@ import { useLocale } from '../../i18n/LocaleContext';
 import { getErrorMessage } from '../../utils/errors';
 
 const PLANS: BillingPlan[] = ['solo', 'studio'];
+const INTERVALS: BillingInterval[] = ['month', 'half_year', 'year'];
+const MONTHS: Record<BillingInterval, number> = { month: 1, half_year: 6, year: 12 };
+const INTERVAL_LABEL: Record<BillingInterval, string> = { month: 'billing.monthly', half_year: 'billing.halfYearly', year: 'billing.yearly' };
+const INTERVAL_PER: Record<BillingInterval, string> = { month: 'billing.perMonth', half_year: 'billing.perHalfYear', year: 'billing.perYear' };
 // Після повернення з оплати webhook Stripe приходить за кілька секунд —
 // кілька разів перечитуємо стан, поки він не оновиться.
 const POLL_MS = 3000;
@@ -56,6 +60,17 @@ const BillingTab = () => {
   const fmtMoney = (amount: number, currency: string) =>
     new Intl.NumberFormat(locale, { style: 'currency', currency: currency.toUpperCase(), maximumFractionDigits: amount % 100 === 0 ? 0 : 2 }).format(amount / 100);
   const planName = (p: BillingPlan) => t(p === 'solo' ? 'billing.planSolo' : 'billing.planStudio');
+  // Пропонуємо лише періоди, для яких налаштовано ціну.
+  const intervals = INTERVALS.filter(i => PLANS.some(p => billing.prices[p]?.[i]));
+  // Знижка періоду порівняно з помісячною оплатою (за першим тарифом із сумами).
+  const discountOf = (i: BillingInterval) => {
+    if (i === 'month') return 0;
+    for (const p of PLANS) {
+      const m = billing.prices[p]?.month, x = billing.prices[p]?.[i];
+      if (m?.amount && x?.amount && m.currency === x.currency) return Math.round((1 - x.amount / (m.amount * MONTHS[i])) * 100);
+    }
+    return 0;
+  };
 
   const statusText = {
     trialing: t('billing.statusTrialing', { date: fmtDate(billing.trialEndsAt) }),
@@ -111,7 +126,7 @@ const BillingTab = () => {
         <h2 className="text-lg font-semibold text-ink">{t('billing.title')}</h2>
         <p className="text-sm text-ink-secondary">
           {t('billing.currentPlan')}: <span className="font-medium text-ink">{planName(billing.plan || billing.effectivePlan)}</span>
-          {billing.plan && billing.interval && <span className="text-ink-muted"> · {t(billing.interval === 'year' ? 'billing.perYear' : 'billing.perMonth')}</span>}
+          {billing.plan && billing.interval && <span className="text-ink-muted"> · {t(INTERVAL_PER[billing.interval])}</span>}
         </p>
         <p className={`text-sm ${statusTone}`}>{statusText}</p>
         <p className="text-sm text-ink-secondary flex items-center gap-1.5">
@@ -125,10 +140,11 @@ const BillingTab = () => {
       ) : (
         <>
           <div className="flex gap-1 bg-canvas-soft p-1 rounded-sm w-fit" role="radiogroup">
-            {(['month', 'year'] as const).map(i => (
+            {intervals.map(i => (
               <button key={i} type="button" role="radio" aria-checked={interval === i} onClick={() => setInterval(i)}
                 className={`px-4 py-2 rounded-xs text-sm font-medium transition-all ${interval === i ? 'bg-surface text-brand-dark shadow-sm' : 'text-ink-secondary hover:text-ink'}`}>
-                {t(i === 'month' ? 'billing.monthly' : 'billing.yearly')}
+                {t(INTERVAL_LABEL[i])}
+                {discountOf(i) > 0 && <span className="ml-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">−{discountOf(i)}%</span>}
               </button>
             ))}
           </div>
@@ -150,7 +166,12 @@ const BillingTab = () => {
                   {price?.amount != null && price.currency && (
                     <p className="text-2xl font-bold text-ink">
                       {fmtMoney(price.amount, price.currency)}
-                      <span className="text-sm font-normal text-ink-muted"> / {t(interval === 'year' ? 'billing.yearly' : 'billing.monthly').toLowerCase()}</span>
+                      <span className="text-sm font-normal text-ink-muted"> / {t(`billing.unit_${interval}`)}</span>
+                    </p>
+                  )}
+                  {price?.amount != null && price.currency && interval !== 'month' && (
+                    <p className="-mt-2 text-xs text-ink-muted">
+                      {t('billing.perMonthEquivalent', { amount: fmtMoney(Math.round(price.amount / MONTHS[interval] / 100) * 100, price.currency) })}
                     </p>
                   )}
                   {tooSmall && plan === 'solo' && <p className="text-xs text-amber-700 dark:text-amber-300">{t('billing.soloTooSmall')}</p>}

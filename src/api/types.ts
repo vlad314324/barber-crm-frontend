@@ -531,7 +531,7 @@ export interface PublicBookingSettings {
 
 // Підписка салону (GET /billing)
 export type BillingPlan = 'solo' | 'studio';
-export type BillingInterval = 'month' | 'year';
+export type BillingInterval = 'month' | 'half_year' | 'year';
 export type BillingStatus = 'trialing' | 'active' | 'past_due' | 'grace' | 'read_only';
 export interface BillingInfo {
   status: BillingStatus;
