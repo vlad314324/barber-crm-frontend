@@ -2,13 +2,13 @@ export type Lang = 'uk' | 'en';
 
 const uk = {
   sms: {
-    title: 'SMS / Viber-сповіщення клієнтам',
+    title: 'SMS-сповіщення клієнтам',
     desc: 'Підтвердження та нагадування клієнтам, які не підписані на Telegram. Кожне сповіщення списує одне повідомлення з балансу.',
     balance: 'Баланс',
     messages: '{{n}} повідомлень',
     worth: '≈ {{amount}}',
     lowWarning: 'Повідомлення закінчуються — поповніть баланс, щоб клієнти й далі отримували нагадування.',
-    emptyWarning: 'Баланс порожній: SMS і Viber зараз не надсилаються (Telegram працює як і раніше).',
+    emptyWarning: 'Баланс порожній: SMS зараз не надсилаються (Telegram працює як і раніше).',
     usedThisMonth: 'Надіслано цього місяця: {{n}}',
     pricePerMessage: 'Ціна: {{price}} за повідомлення',
     buyTitle: 'Поповнити баланс',
@@ -1278,13 +1278,13 @@ const uk = {
 
 const en: typeof uk = {
   sms: {
-    title: 'SMS / Viber notifications to clients',
+    title: 'SMS notifications to clients',
     desc: 'Confirmations and reminders for clients who are not on Telegram. Each notification uses one message from the balance.',
     balance: 'Balance',
     messages: '{{n}} messages',
     worth: '≈ {{amount}}',
     lowWarning: 'Messages are running out — top up so clients keep getting reminders.',
-    emptyWarning: 'The balance is empty: SMS and Viber are not being sent (Telegram still works).',
+    emptyWarning: 'The balance is empty: SMS are not being sent (Telegram still works).',
     usedThisMonth: 'Sent this month: {{n}}',
     pricePerMessage: 'Price: {{price}} per message',
     buyTitle: 'Top up',
