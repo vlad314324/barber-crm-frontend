@@ -1,9 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useParams, Link } from 'react-router';
+import { useParams, Link, useNavigate } from 'react-router';
 import { ArrowLeft, Phone, Mail, Star, Calendar, TrendingUp, Users } from 'lucide-react';
 import { employeeApi, reviewApi } from '../api';
 import { Employee, Appointment, EmployeeStats, Review } from '../api/types';
 import ReviewsList from '../components/reviews/ReviewsList';
+import Pager from '../components/Pager';
+import { usePaged } from '../hooks/usePaged';
 import Stars from '../components/reviews/Stars';
 import { useLocale } from '../i18n/LocaleContext';
 import { useShopCurrency } from '../context/SettingsContext';
@@ -21,6 +23,12 @@ const EmployeeDetails = () => {
   const [stats, setStats] = useState<EmployeeStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const navigate = useNavigate();
+
+  // Довгі списки — по 10 на сторінку, у кожного блоку своя сторінка.
+  const clientsPaged = usePaged(stats?.clients ?? []);
+  const reviewsPaged = usePaged(reviews);
+  const apptsPaged = usePaged(appointments);
 
   // Відгуки й рейтинг — окремо, щоб після приховування/видалення відгуку
   // оновити лише їх, а не всю сторінку.
@@ -165,7 +173,7 @@ const EmployeeDetails = () => {
       </div>
 
       {/* Clients */}
-      <div className="ds-card overflow-hidden">
+      <div ref={clientsPaged.anchorRef} className="ds-card overflow-hidden scroll-mt-4">
         <div className="ds-card-header">
           <div className="flex items-center">
             <Users size={18} className="mr-2 text-brand" />
@@ -187,7 +195,7 @@ const EmployeeDetails = () => {
                 </tr>
               </thead>
               <tbody className="bg-surface divide-y divide-line">
-                {stats.clients.map((c) => (
+                {clientsPaged.pageItems.map((c) => (
                   <tr key={c.id} className="hover:bg-canvas-soft transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-ink">
                       <Link to={`/clients/${c.id}`} className="text-brand hover:text-brand-dark">{c.name}</Link>
@@ -202,10 +210,11 @@ const EmployeeDetails = () => {
             </table>
           </div>
         )}
+        <Pager {...clientsPaged} onChange={clientsPaged.setPage} />
       </div>
 
       {/* Reviews */}
-      <div className="ds-card overflow-hidden">
+      <div ref={reviewsPaged.anchorRef} className="ds-card overflow-hidden scroll-mt-4">
         <div className="ds-card-header">
           <div className="flex items-center">
             <Star size={18} className="mr-2 text-brand" />
@@ -219,12 +228,13 @@ const EmployeeDetails = () => {
           )}
         </div>
         <div className="p-4 sm:p-6">
-          <ReviewsList reviews={reviews} onChanged={() => { loadReviews().catch(() => {}); }}/>
+          <ReviewsList reviews={reviewsPaged.pageItems} onChanged={() => { loadReviews().catch(() => {}); }}/>
         </div>
+        <Pager {...reviewsPaged} onChange={reviewsPaged.setPage} />
       </div>
 
       {/* Appointment history */}
-      <div className="ds-card overflow-hidden">
+      <div ref={apptsPaged.anchorRef} className="ds-card overflow-hidden scroll-mt-4">
         <div className="ds-card-header">
           <div className="flex items-center">
             <Calendar size={18} className="mr-2 text-brand" />
@@ -248,14 +258,19 @@ const EmployeeDetails = () => {
                 </tr>
               </thead>
               <tbody className="bg-surface divide-y divide-line">
-                {appointments.map((a) => (
-                  <tr key={a._id} className="hover:bg-canvas-soft transition-colors">
+                {apptsPaged.pageItems.map((a) => (
+                  // Рядок відкриває запис у календарі (день запису + вікно запису).
+                  <tr key={a._id} onClick={() => navigate(`/appointments?appointmentId=${a._id}`)}
+                    className="hover:bg-canvas-soft transition-colors cursor-pointer">
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-ink">{new Date(a.date).toLocaleDateString()}</div>
+                      <Link to={`/appointments?appointmentId=${a._id}`} onClick={e => e.stopPropagation()}
+                        className="text-sm text-ink hover:text-brand">{new Date(a.date).toLocaleDateString()}</Link>
                       <div className="text-xs text-ink-muted">{a.startTime}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-ink">
-                      {typeof a.client === 'object' ? a.client?.name : a.client}
+                      {typeof a.client === 'object' && a.client
+                        ? <Link to={`/clients/${a.client._id}`} onClick={e => e.stopPropagation()} className="hover:text-brand">{a.client.name}</Link>
+                        : a.client}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-ink">
                       {a.services?.map(s => typeof s === 'object' ? s.name : s).join(', ')}
@@ -272,6 +287,7 @@ const EmployeeDetails = () => {
             </table>
           </div>
         )}
+        <Pager {...apptsPaged} onChange={apptsPaged.setPage} />
       </div>
     </div>
   );
