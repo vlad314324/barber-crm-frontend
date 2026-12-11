@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { Eye, EyeOff, Trash2, MessageCircleHeart } from 'lucide-react';
 import { reviewApi } from '../../api';
 import type { Review } from '../../api/types';
@@ -41,9 +42,11 @@ const ReviewsList = ({ reviews, onChanged }: ReviewsListProps) => {
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="text-sm font-medium text-ink">
-                    {typeof r.client === 'object' && r.client ? r.client.name : t('employees.clientLabel')}
-                  </span>
+                  {typeof r.client === 'object' && r.client ? (
+                    <Link to={`/clients/${r.client._id}`} className="text-sm font-medium text-ink hover:text-brand">{r.client.name}</Link>
+                  ) : (
+                    <span className="text-sm font-medium text-ink">{t('employees.clientLabel')}</span>
+                  )}
                   <Stars rating={r.rating} size={12}/>
                   {r.source === 'client' && (
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-brand-dark bg-brand-extra-soft rounded-full px-2 py-0.5">
@@ -55,7 +58,12 @@ const ReviewsList = ({ reviews, onChanged }: ReviewsListProps) => {
                   )}
                 </div>
                 <p className="text-xs text-ink-muted mt-0.5">
-                  {r.appointment?.date ? t('employees.reviewVisit', { date: fmt(r.appointment.date) }) : fmt(r.createdAt)}
+                  {r.appointment?.date ? (
+                    // Візит відкриває сам запис у календарі.
+                    <Link to={`/appointments?appointmentId=${r.appointment._id}`} className="hover:text-brand underline-offset-2 hover:underline">
+                      {t('employees.reviewVisit', { date: fmt(r.appointment.date) })}
+                    </Link>
+                  ) : fmt(r.createdAt)}
                   {services ? ` · ${services}` : ''}
                 </p>
               </div>

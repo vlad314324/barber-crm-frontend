@@ -15,6 +15,8 @@ import { formatPrice } from '../utils/money';
 import { instagramUrl, formatBirthday } from '../utils/clientProfile';
 import BirthdayInput from '../components/BirthdayInput';
 import DiscountOffers from '../components/clients/DiscountOffers';
+import Pager from '../components/Pager';
+import { usePaged } from '../hooks/usePaged';
 
 const ClientDetails = () => {
   const { t, lang } = useLocale();
@@ -29,6 +31,8 @@ const ClientDetails = () => {
 
   const [client, setClient] = useState<Client | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
+  // Історія записів — по 10 на сторінку.
+  const apptsPaged = usePaged(appointments);
   const [loading, setLoading] = useState(true);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [formData, setFormData] = useState({ name: '', phone: '', email: '', instagram: '', birthday: '' });
@@ -275,7 +279,7 @@ const ClientDetails = () => {
       </div>
 
       {/* Appointment History */}
-      <div className="ds-card overflow-hidden">
+      <div ref={apptsPaged.anchorRef} className="ds-card overflow-hidden scroll-mt-4">
         <div className="ds-card-header">
           <div className="flex items-center">
             <Calendar size={18} className="mr-2 text-brand" />
@@ -299,10 +303,13 @@ const ClientDetails = () => {
                 </tr>
               </thead>
               <tbody className="bg-surface divide-y divide-line">
-                {appointments.map((a) => (
-                  <tr key={a._id} className="hover:bg-canvas-soft transition-colors">
+                {apptsPaged.pageItems.map((a) => (
+                  // Рядок відкриває запис у календарі (день запису + вікно запису).
+                  <tr key={a._id} onClick={() => navigate(`/appointments?appointmentId=${a._id}`)}
+                    className="hover:bg-canvas-soft transition-colors cursor-pointer">
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-ink">{new Date(a.date).toLocaleDateString()}</div>
+                      <Link to={`/appointments?appointmentId=${a._id}`} onClick={e => e.stopPropagation()}
+                        className="text-sm text-ink hover:text-brand">{new Date(a.date).toLocaleDateString()}</Link>
                       <div className="text-xs text-ink-muted">{a.startTime}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-ink">
@@ -329,6 +336,7 @@ const ClientDetails = () => {
             </table>
           </div>
         )}
+        <Pager {...apptsPaged} onChange={apptsPaged.setPage} />
       </div>
 
       {/* Danger Zone */}
