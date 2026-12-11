@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 import { tooltipProps } from './chartTheme';
 
@@ -5,6 +6,9 @@ export interface DonutSlice {
   name: string;
   value: number;
   color: string;
+  // Необов'язкове посилання або дія: назва в легенді (і сегмент) клікабельні.
+  href?: string;
+  onClick?: () => void;
 }
 
 interface Props {
@@ -33,7 +37,10 @@ const DonutChart = ({ data, formatValue = v => String(v), centerValue, centerLab
               stroke="rgb(var(--color-surface))" strokeWidth={2}
               startAngle={90} endAngle={-270} isAnimationActive={false}
             >
-              {slices.map(d => <Cell key={d.name} fill={d.color} />)}
+              {slices.map(d => (
+                <Cell key={d.name} fill={d.color} onClick={d.onClick}
+                  style={d.onClick ? { cursor: 'pointer' } : undefined} />
+              ))}
             </Pie>
             <Tooltip {...tooltipProps} formatter={(v) => formatValue(Number(v))} />
           </PieChart>
@@ -49,7 +56,14 @@ const DonutChart = ({ data, formatValue = v => String(v), centerValue, centerLab
         {data.map(d => (
           <li key={d.name} className="flex items-center gap-2 text-sm">
             <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: d.color }} />
-            <span className="text-ink-secondary truncate flex-1 min-w-0">{d.name}</span>
+            {d.href ? (
+              <Link to={d.href} className="text-ink-secondary hover:text-brand truncate flex-1 min-w-0">{d.name}</Link>
+            ) : d.onClick ? (
+              <button type="button" onClick={d.onClick}
+                className="text-left text-ink-secondary hover:text-brand truncate flex-1 min-w-0">{d.name}</button>
+            ) : (
+              <span className="text-ink-secondary truncate flex-1 min-w-0">{d.name}</span>
+            )}
             <span className="text-ink font-medium tabular-nums whitespace-nowrap">{formatValue(d.value)}</span>
             <span className="text-ink-muted tabular-nums w-10 text-right">
               {total > 0 ? `${Math.round((d.value / total) * 100)}%` : '—'}
