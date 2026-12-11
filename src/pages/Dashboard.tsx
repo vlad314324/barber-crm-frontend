@@ -9,6 +9,11 @@ import { useLocale } from '../i18n/LocaleContext';
 import { useShopCurrency } from '../context/SettingsContext';
 import { formatPrice } from '../utils/money';
 
+const localYmd = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const ROW_LINK = 'transition-colors hover:bg-canvas-soft focus-visible:outline-none focus-visible:bg-canvas-soft focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand';
+
 const Dashboard = () => {
   const { t } = useLocale();
   const currency = useShopCurrency();
@@ -34,7 +39,10 @@ const Dashboard = () => {
     fetchAll();
   }, []);
 
-  const today = new Date().toISOString().split('T')[0];
+  // Дата запису — UTC-північ календарного дня салону, тож її YYYY-MM-DD
+  // беремо з toISOString(), а «сьогодні» — з локального часу браузера
+  // (toISOString() тут давав би вчорашній день з 00:00 до 01:00 у Празі).
+  const today = localYmd(new Date());
 
   const todayAppointments = appointments.filter(a =>
     new Date(a.date).toISOString().split('T')[0] === today
@@ -48,26 +56,33 @@ const Dashboard = () => {
     ? Math.round(appointments.reduce((sum, a) => sum + a.totalDuration, 0) / appointments.length)
     : 0;
 
-  const serviceCount: Record<string, number> = {};
+  // Рахуємо за id послуги (щоб рядок вів на саму послугу і дві однакові
+  // назви не зливались); старі записи з послугою-рядком — за назвою, без посилання.
+  const serviceCount = new Map<string, { id?: string; name: string; count: number }>();
   appointments.forEach(a => {
     a.services.forEach(s => {
-      const name = typeof s === 'object' ? s.name : s;
-      serviceCount[name] = (serviceCount[name] || 0) + 1;
+      const id = typeof s === 'object' && s ? s._id : undefined;
+      const name = typeof s === 'object' && s ? s.name : String(s);
+      const key = id || `name:${name}`;
+      const row = serviceCount.get(key) || { id, name, count: 0 };
+      row.count += 1;
+      serviceCount.set(key, row);
     });
   });
-  const topServices = Object.entries(serviceCount).sort(([, a], [, b]) => b - a).slice(0, 5);
-  const maxCount = topServices[0]?.[1] || 1;
+  const topServices = [...serviceCount.values()].sort((a, b) => b.count - a.count).slice(0, 5);
+  const maxCount = topServices[0]?.count || 1;
 
   const recentClients = [...clients].slice(0, 5);
 
   const last7Days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() - (6 - i));
-    return d.toISOString().split('T')[0];
+    return localYmd(d);
   });
 
   const revenueByDay = last7Days.map(day => ({
-    day: new Date(day).toLocaleDateString('uk-UA', { weekday: 'short' }),
+    ymd: day,
+    day: new Date(`${day}T12:00:00`).toLocaleDateString('uk-UA', { weekday: 'short' }),
     revenue: appointments
       .filter(a => new Date(a.date).toISOString().split('T')[0] === day && a.status === 'Completed')
       .reduce((sum, a) => sum + a.totalPrice, 0),
@@ -120,11 +135,12 @@ const Dashboard = () => {
             ) : todayAppointments.length === 0 ? (
               <p className="px-5 py-6 text-sm text-center text-ink-muted">{t('dashboard.noAppointmentsToday')}</p>
             ) : todayAppointments.slice(0, 6).map(a => (
-              <div key={a._id} className="px-5 py-3 flex items-center justify-between">
+              <Link key={a._id} to={`/appointments?appointmentId=${a._id}`}
+                className={`group px-5 py-3 flex items-center justify-between ${ROW_LINK}`}>
                 <div className="flex items-center gap-3">
                   <div className="text-sm font-medium text-ink-muted w-12">{a.startTime}</div>
                   <div>
-                    <p className="text-sm font-medium text-ink">{a.client?.name || t('dashboard.client')}</p>
+                    <p className="text-sm font-medium text-ink group-hover:text-brand">{a.client?.name || t('dashboard.client')}</p>
                     <p className="text-xs text-ink-muted">{a.employee?.name || t('dashboard.barber')}</p>
                   </div>
                 </div>
@@ -132,7 +148,7 @@ const Dashboard = () => {
                   <span className="text-sm font-medium text-ink-secondary">{formatPrice(a.totalPrice, currency)}</span>
                   <span className={`badge ${statusBadgeClass(a.status)}`}>{statusLabel(a.status)}</span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -153,17 +169,17 @@ const Dashboard = () => {
             ) : recentClients.length === 0 ? (
               <p className="px-5 py-6 text-sm text-center text-ink-muted">{t('dashboard.noClients')}</p>
             ) : recentClients.map(c => (
-              <div key={c._id} className="px-5 py-3 flex items-center gap-3">
+              <Link key={c._id} to={`/clients/${c._id}`} className={`group px-5 py-3 flex items-center gap-3 ${ROW_LINK}`}>
                 <img
                   className="h-8 w-8 rounded-full ring-1 ring-line"
                   src={`https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&background=random&size=64`}
                   alt={c.name}
                 />
                 <div>
-                  <p className="text-sm font-medium text-ink">{c.name}</p>
+                  <p className="text-sm font-medium text-ink group-hover:text-brand">{c.name}</p>
                   <p className="text-xs text-ink-muted">{c.visits || 0} {t('dashboard.visits')}</p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -195,15 +211,16 @@ const Dashboard = () => {
               <p className="text-sm text-center text-ink-muted py-4">{t('common.loading')}</p>
             ) : (
               <div className="flex items-end gap-2 h-32">
-                {revenueByDay.map((d, i) => (
-                  <div key={i} className="flex-1 flex flex-col items-center gap-1">
+                {revenueByDay.map(d => (
+                  <Link key={d.ymd} to={`/appointments?date=${d.ymd}`}
+                    className="group flex-1 flex flex-col items-center gap-1 rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                     <span className="text-xs text-ink-muted">{formatPrice(d.revenue, currency)}</span>
                     <div
-                      className="w-full bg-brand rounded-t transition-all"
+                      className="w-full bg-brand rounded-t transition-all group-hover:bg-brand-dark"
                       style={{ height: `${Math.max((d.revenue / maxRev) * 128, d.revenue > 0 ? 6 : 3)}px` }}
                     />
-                    <span className="text-xs text-ink-muted">{d.day}</span>
-                  </div>
+                    <span className="text-xs text-ink-muted group-hover:text-brand">{d.day}</span>
+                  </Link>
                 ))}
               </div>
             )}
@@ -217,25 +234,35 @@ const Dashboard = () => {
               <h3 className="text-base font-semibold text-ink">{t('dashboard.popularServices')}</h3>
             </div>
           </div>
-          <div className="p-5 space-y-3">
+          <div className="p-5 space-y-1">
             {loading ? (
               <p className="text-sm text-center text-ink-muted py-4">{t('common.loading')}</p>
             ) : topServices.length === 0 ? (
               <p className="text-sm text-center text-ink-muted py-4">{t('common.noData')}</p>
-            ) : topServices.map(([name, count]) => (
-              <div key={name}>
-                <div className="flex justify-between mb-1">
-                  <span className="text-sm font-medium text-ink-secondary">{name}</span>
-                  <span className="text-sm text-ink-muted">{count}</span>
-                </div>
-                <div className="w-full bg-canvas-soft rounded-full h-2">
-                  <div
-                    className="bg-brand h-2 rounded-full"
-                    style={{ width: `${(count / maxCount) * 100}%` }}
-                  />
-                </div>
-              </div>
-            ))}
+            ) : topServices.map(s => {
+              const body = (
+                <>
+                  <div className="flex justify-between mb-1">
+                    <span className="text-sm font-medium text-ink-secondary group-hover:text-brand">{s.name}</span>
+                    <span className="text-sm text-ink-muted">{s.count}</span>
+                  </div>
+                  <div className="w-full bg-canvas-soft rounded-full h-2">
+                    <div
+                      className="bg-brand h-2 rounded-full"
+                      style={{ width: `${(s.count / maxCount) * 100}%` }}
+                    />
+                  </div>
+                </>
+              );
+              return s.id ? (
+                <Link key={s.id} to={`/services?serviceId=${s.id}`}
+                  className="group block -mx-2 px-2 py-1 rounded-xs hover:bg-canvas-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                  {body}
+                </Link>
+              ) : (
+                <div key={`name:${s.name}`} className="py-1">{body}</div>
+              );
+            })}
           </div>
         </div>
       </div>

@@ -5,6 +5,7 @@ import {
   Syringe, Sparkle, Vibrate, Stethoscope,
   Plus, Search, Pencil, Trash2, Clock, Banknote, Tags, X, Check, Globe, SlidersHorizontal, ChevronDown, ChevronUp, Inbox, MessageSquarePlus,
 } from 'lucide-react';
+import { useSearchParams } from 'react-router';
 import { serviceApi, categoryApi } from '../api';
 import { Service, Category } from '../api/types';
 import Modal from '../components/Modal';
@@ -84,6 +85,7 @@ const Services = () => {
   const defaultBookingLanguage = useShopDefaultBookingLanguage();
   const translationLangs = bookingLanguages.filter(l => l !== defaultBookingLanguage);
   const [searchTerm, setSearchTerm] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
   const [services, setServices] = useState<Service[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -238,6 +240,16 @@ const Services = () => {
     setTrOpen(false); setAdvOpen(false);
     setIsModalOpen(true);
   };
+
+  // `/services?serviceId=…` (з «Популярних послуг» на дашборді) одразу
+  // відкриває вікно редагування цієї послуги.
+  useEffect(() => {
+    const id = searchParams.get('serviceId');
+    if (!id || services.length === 0) return;
+    const service = services.find(s => s._id === id);
+    if (service) openEditModal(service);
+    setSearchParams(prev => { prev.delete('serviceId'); return prev; }, { replace: true });
+  }, [services, searchParams, setSearchParams]);
 
   const updateTranslation = (lang: BookingLang, field: 'name' | 'description', value: string) => {
     setFormData(p => ({

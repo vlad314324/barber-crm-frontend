@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, ReactNode } from 'react';
+import { Link } from 'react-router';
 import { BarChart2, TrendingUp, Scissors, User, RefreshCw, Users, CalendarDays, ListChecks, Info } from 'lucide-react';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Cell,
@@ -7,6 +8,8 @@ import api from '../api';
 import type { PlatformSalonFunnelAnalytics } from '../api/platformApi';
 import DonutChart, { DonutSlice } from '../components/charts/DonutChart';
 import BookingFunnelSection from '../components/charts/BookingFunnelSection';
+import MonthBreakdown from '../components/reports/MonthBreakdown';
+import StatusAppointments from '../components/reports/StatusAppointments';
 import Modal from '../components/Modal';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -18,9 +21,9 @@ import { formatPrice } from '../utils/money';
 import { getCurrencySymbol } from '../constants/currencies';
 
 // cost/profit — лише в адмінській відповіді (собівартість майстрам не віддається).
-interface RevenueByMonth { month: string; amount: number; cost?: number; profit?: number; }
-interface ServicePerformance { name: string; count: number; revenue: number; cost?: number; profit?: number; }
-interface EmpPerformance { name: string; appointments: number; revenue: number; profit?: number; rating: number; }
+interface RevenueByMonth { ym?: string; month: string; amount: number; cost?: number; profit?: number; }
+interface ServicePerformance { name: string; serviceId?: string | null; count: number; revenue: number; cost?: number; profit?: number; }
+interface EmpPerformance { employeeId?: string; name: string; appointments: number; revenue: number; profit?: number; rating: number; }
 type AppointmentStatus = 'Scheduled' | 'Completed' | 'Cancelled' | 'No-show' | 'Rescheduled';
 interface DashboardData {
   totalRevenue: number;
@@ -120,10 +123,15 @@ const Reports = () => {
   const [activeTab, setActiveTab] = useState<'overview' | 'forecast' | 'rfm'>('overview');
   const [selectedSegment, setSelectedSegment] = useState<string | null>(null);
   const [forecastInfoOpen, setForecastInfoOpen] = useState(false);
+  // Місяць (YYYY-MM), розкритий по днях під графіком «Виручка за 12 місяців».
+  const [selectedYm, setSelectedYm] = useState<string | null>(null);
+  // Статус, записи якого відкриті у вікні (клік на «Статуси записів»).
+  const [statusOpen, setStatusOpen] = useState<AppointmentStatus | null>(null);
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
     setSelectedSegment(null);
+    setSelectedYm(null);
     try {
       // Майстру — лише власна статистика (огляд і прогноз); RFM — адміну.
       const [d, f, r] = await Promise.all([
@@ -156,6 +164,7 @@ const Reports = () => {
   const statusCounts = dashboard?.appointmentsByStatus;
   const statusSlices: DonutSlice[] = STATUS_ORDER.map(st => ({
     name: t(`statuses.${st}`), value: statusCounts?.[st] || 0, color: STATUS_COLORS[st],
+    onClick: () => setStatusOpen(st),
   }));
   const statusTotal = statusSlices.reduce((sum, d) => sum + d.value, 0);
 
@@ -165,7 +174,10 @@ const Reports = () => {
     const head = sorted.length > MAX_CATEGORIES ? sorted.slice(0, MAX_CATEGORIES - 1) : sorted;
     const rest = sorted.slice(head.length).reduce((sum, e) => sum + e.revenue, 0);
     return [
-      ...head.map((e, i) => ({ name: e.name, value: e.revenue, color: CATEGORICAL_COLORS[i] })),
+      ...head.map((e, i) => ({
+        name: e.name, value: e.revenue, color: CATEGORICAL_COLORS[i],
+        href: e.employeeId ? `/employees/${e.employeeId}` : undefined,
+      })),
       ...(rest > 0 ? [{ name: t('reports.other'), value: rest, color: OTHER_COLOR }] : []),
     ];
   };
@@ -176,6 +188,15 @@ const Reports = () => {
 
   const maxForecast = forecast  ? Math.max(...(forecast.forecast || []).map((d) => d.predicted), 1) : 1;
   const maxSeries   = forecast  ? Math.max(...(forecast.series   || []).map((d) => d.count),    1) : 1;
+
+  // Клік по колонці місяця (будь-де по висоті — і для низьких стовпчиків)
+  // розкриває його по днях; повторний клік — згортає.
+  const onMonthClick = (state: { activeTooltipIndex?: unknown } | null | undefined) => {
+    const row = dashboard?.revenueByMonth[Number(state?.activeTooltipIndex)];
+    if (!row?.ym) return;
+    setSelectedYm(prev => (prev === row.ym ? null : row.ym!));
+  };
+  const monthOpacity = (ym?: string) => (!selectedYm || ym === selectedYm ? 1 : 0.4);
 
   const barPx = (val: number, max: number) =>
     val === 0 ? 3 : Math.max(Math.round((val / max) * BAR_HEIGHT), 6);
@@ -241,11 +262,11 @@ const Reports = () => {
                 <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: OTHER_COLOR }} />{t('reports.tableCost')}</span>
               </div>
             )}
-            <div style={{ width: '100%', height: 220 }}>
+            <div style={{ width: '100%', height: 220, cursor: 'pointer' }}>
               <ResponsiveContainer>
                 {hasProfit ? (
                   <BarChart data={dashboard.revenueByMonth.map(m => ({ ...m, profitBar: Math.max(0, m.profit ?? 0), costBar: Math.min(m.cost ?? 0, m.amount) }))}
-                    margin={{ left: -8, right: 4, top: 8, bottom: 0 }}>
+                    margin={{ left: -8, right: 4, top: 8, bottom: 0 }} onClick={onMonthClick}>
                     <CartesianGrid vertical={false} stroke={GRID_STROKE} />
                     <XAxis dataKey="month" tick={axisTick} tickLine={false} axisLine={{ stroke: GRID_STROKE }} />
                     <YAxis tick={axisTick} axisLine={false} tickLine={false} width={56}
@@ -259,25 +280,37 @@ const Reports = () => {
                           <p className="text-ink-secondary">{t('reports.tableRevenue')}: <span className="font-semibold text-ink">{formatPrice(row.amount, currency)}</span></p>
                           <p className="text-ink-secondary">{t('reports.tableCost')}: <span className="font-semibold text-ink">{formatPrice(row.cost ?? 0, currency)}</span></p>
                           <p className="text-ink-secondary">{t('reports.tableProfit')}: <span className="font-semibold text-brand-dark">{formatPrice(row.profit ?? 0, currency)}</span></p>
+                          <p className="text-ink-muted mt-1">{t('reports.monthOpenHint')}</p>
                         </div>
                       );
                     }} />
-                    <Bar dataKey="costBar" stackId="r" fill={OTHER_COLOR} maxBarSize={48} isAnimationActive={false} />
-                    <Bar dataKey="profitBar" stackId="r" fill={BRAND} radius={[4, 4, 0, 0]} maxBarSize={48} isAnimationActive={false} />
+                    <Bar dataKey="costBar" stackId="r" fill={OTHER_COLOR} maxBarSize={48} isAnimationActive={false}>
+                      {dashboard.revenueByMonth.map((m, i) => <Cell key={i} fillOpacity={monthOpacity(m.ym)} />)}
+                    </Bar>
+                    <Bar dataKey="profitBar" stackId="r" fill={BRAND} radius={[4, 4, 0, 0]} maxBarSize={48} isAnimationActive={false}>
+                      {dashboard.revenueByMonth.map((m, i) => <Cell key={i} fillOpacity={monthOpacity(m.ym)} />)}
+                    </Bar>
                   </BarChart>
                 ) : (
-                  <BarChart data={dashboard.revenueByMonth} margin={{ left: -8, right: 4, top: 8, bottom: 0 }}>
+                  <BarChart data={dashboard.revenueByMonth} margin={{ left: -8, right: 4, top: 8, bottom: 0 }} onClick={onMonthClick}>
                     <CartesianGrid vertical={false} stroke={GRID_STROKE} />
                     <XAxis dataKey="month" tick={axisTick} tickLine={false} axisLine={{ stroke: GRID_STROKE }} />
                     <YAxis tick={axisTick} axisLine={false} tickLine={false} width={56}
                       tickFormatter={(v: number) => compactNumber(v, locale)} />
                     <Tooltip {...tooltipProps} formatter={(v) => [formatPrice(Number(v), currency), t('reports.tableRevenue')]} />
-                    <Bar dataKey="amount" fill={BRAND} radius={[4, 4, 0, 0]} maxBarSize={48} isAnimationActive={false} />
+                    <Bar dataKey="amount" fill={BRAND} radius={[4, 4, 0, 0]} maxBarSize={48} isAnimationActive={false}>
+                      {dashboard.revenueByMonth.map((m, i) => <Cell key={i} fillOpacity={monthOpacity(m.ym)} />)}
+                    </Bar>
                   </BarChart>
                 )}
               </ResponsiveContainer>
             </div>
+            {!selectedYm && <p className="text-xs text-ink-muted mt-2">{t('reports.monthOpenHint')}</p>}
           </ChartCard>
+
+          {selectedYm && (
+            <MonthBreakdown ym={selectedYm} isAdmin={isAdmin} currency={currency} onClose={() => setSelectedYm(null)} />
+          )}
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
             {/* Послуги: виручка по послугах + таблиця */}
@@ -321,7 +354,11 @@ const Reports = () => {
                   <tbody className="divide-y divide-line">
                     {dashboard.servicePerformance.map((s, i) => (
                       <tr key={i} className="hover:bg-canvas-soft transition-colors">
-                        <td className="px-5 py-3 text-sm text-ink">{s.name}</td>
+                        <td className="px-5 py-3 text-sm text-ink">
+                          {isAdmin && s.serviceId
+                            ? <Link to={`/services?serviceId=${s.serviceId}`} className="hover:text-brand">{s.name}</Link>
+                            : s.name}
+                        </td>
                         <td className="px-5 py-3 text-sm text-ink-secondary text-right">{s.count}</td>
                         <td className="px-5 py-3 text-sm font-medium text-brand-dark text-right whitespace-nowrap">{formatPrice(s.revenue, currency)}</td>
                         {hasProfit && (
@@ -378,7 +415,11 @@ const Reports = () => {
                   <tbody className="divide-y divide-line">
                     {dashboard.empPerformance.map((e, i) => (
                       <tr key={i} className="hover:bg-canvas-soft transition-colors">
-                        <td className="px-5 py-3 text-sm font-medium text-ink">{e.name}</td>
+                        <td className="px-5 py-3 text-sm font-medium text-ink">
+                          {e.employeeId
+                            ? <Link to={`/employees/${e.employeeId}`} className="hover:text-brand">{e.name}</Link>
+                            : e.name}
+                        </td>
                         <td className="px-5 py-3 text-sm text-ink-secondary text-right">{e.appointments}</td>
                         <td className="px-5 py-3 text-sm font-medium text-brand-dark text-right whitespace-nowrap">{formatPrice(e.revenue, currency)}</td>
                         {hasProfit && <td className="px-5 py-3 text-sm font-medium text-ink text-right whitespace-nowrap">{formatPrice(e.profit ?? 0, currency)}</td>}
@@ -424,7 +465,10 @@ const Reports = () => {
               {statusTotal === 0 ? (
                 <p className="py-8 text-sm text-center text-ink-muted">{t('common.noData')}</p>
               ) : (
-                <DonutChart data={statusSlices} centerValue={String(statusTotal)} centerLabel={t('reports.statusCenterLabel')} />
+                <>
+                  <DonutChart data={statusSlices} centerValue={String(statusTotal)} centerLabel={t('reports.statusCenterLabel')} />
+                  <p className="text-xs text-ink-muted mt-3">{t('reports.statusOpenHint')}</p>
+                </>
               )}
             </ChartCard>
             </div>
@@ -501,6 +545,8 @@ const Reports = () => {
           </div>
         </div>
       )}
+
+      <StatusAppointments status={statusOpen} isAdmin={isAdmin} currency={currency} onClose={() => setStatusOpen(null)} />
 
       <Modal isOpen={forecastInfoOpen} onClose={() => setForecastInfoOpen(false)} title={t('reports.forecastInfoTitle')} size="lg">
         <div className="space-y-5 text-sm text-ink-secondary leading-relaxed">
@@ -591,7 +637,9 @@ const Reports = () => {
                   <tbody className="divide-y divide-line">
                     {(selectedSegment ? rfm.segments.filter(c => c.segment === selectedSegment) : rfm.segments).map((c) => (
                       <tr key={c.clientId} className="hover:bg-canvas-soft transition-colors">
-                        <td className="px-4 py-3 text-sm font-medium text-ink">{c.name}</td>
+                        <td className="px-4 py-3 text-sm font-medium text-ink">
+                          <Link to={`/clients/${c.clientId}`} className="hover:text-brand">{c.name}</Link>
+                        </td>
                         <td className="px-4 py-3 text-sm text-ink-secondary">{c.R}{t('reports.daysShort')}</td>
                         <td className="px-4 py-3 text-sm text-ink-secondary">{c.F}</td>
                         <td className="px-4 py-3 text-sm text-ink-secondary">{formatPrice(c.M, currency)}</td>

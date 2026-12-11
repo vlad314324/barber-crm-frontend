@@ -591,6 +591,7 @@ const isDayOff = (emp: Employee, date: Date): boolean => {
     const appt = appointments.find(a => a._id === id);
     if (appt) {
       setCurrentDate(new Date(appt.date));
+      setView('day');
       openEdit(appt);
     }
     setSearchParams(prev => { prev.delete('appointmentId'); return prev; }, { replace: true });
