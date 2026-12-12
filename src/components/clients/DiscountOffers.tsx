@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Tag, Mail, Send, X } from 'lucide-react';
+import { Tag, Mail, Send, X, MessageSquare } from 'lucide-react';
 import Modal from '../Modal';
 import { clientApi } from '../../api';
 import type { DiscountOffer, DiscountOffersInfo } from '../../api/types';
@@ -25,6 +25,7 @@ const DiscountOffers = ({ clientId, clientName }: Props) => {
 
   const [info, setInfo] = useState<DiscountOffersInfo | null>(null);
   const [open, setOpen] = useState(false);
+  const [messageOpen, setMessageOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
   const load = useCallback(() => {
@@ -49,6 +50,7 @@ const DiscountOffers = ({ clientId, clientName }: Props) => {
       expired: 'bg-canvas-soft text-ink-muted',
       cancelled: 'bg-canvas-soft text-ink-muted line-through',
       failed: 'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+      delivered: 'bg-brand-extra-soft text-brand-dark',
     };
     return (
       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${cls[o.state]}`}>
@@ -62,18 +64,29 @@ const DiscountOffers = ({ clientId, clientName }: Props) => {
       <div className="ds-card-header">
         <div className="flex items-center">
           <Tag size={18} className="mr-2 text-brand" />
-          <h3 className="text-base font-semibold text-ink">{t('discountOffer.title')}</h3>
+          <h3 className="text-base font-semibold text-ink">{t('discountOffer.titleWithMessages')}</h3>
         </div>
-        <button type="button" onClick={() => { setNotice(null); setOpen(true); }} disabled={!info} className="btn btn-primary btn-sm">
-          <Tag size={14} /> {t('discountOffer.button')}
-        </button>
+        <div className="flex flex-wrap justify-end gap-2">
+          <button type="button" onClick={() => { setNotice(null); setMessageOpen(true); }} disabled={!info} className="btn btn-secondary btn-sm">
+            <MessageSquare size={14} /> {t('discountOffer.messageButton')}
+          </button>
+          <button type="button" onClick={() => { setNotice(null); setOpen(true); }} disabled={!info} className="btn btn-primary btn-sm">
+            <Tag size={14} /> {t('discountOffer.button')}
+          </button>
+        </div>
       </div>
       <div className="px-6 py-4 space-y-3">
         {notice && <p className="text-sm text-brand-dark font-medium">{notice}</p>}
         {info && info.offers.length === 0 && <p className="text-sm text-ink-muted">{t('discountOffer.empty')}</p>}
         {info?.offers.map((o) => (
           <div key={o._id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line last:border-0 pb-3 last:pb-0">
-            <span className="text-lg font-extrabold text-brand-dark w-16">−{o.discountPercent}%</span>
+            {o.kind === 'message' ? (
+              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink w-auto min-w-16">
+                <MessageSquare size={15} className="text-brand" /> {t('discountOffer.messageLabel')}
+              </span>
+            ) : (
+              <span className="text-lg font-extrabold text-brand-dark w-16">−{o.discountPercent}%</span>
+            )}
             {stateBadge(o)}
             <span className="text-xs text-ink-muted">
               {t('discountOffer.sentOn', { date: new Date(o.sentAt || o.createdAt).toLocaleDateString(locale) })}
@@ -88,7 +101,7 @@ const DiscountOffers = ({ clientId, clientName }: Props) => {
                 <X size={12} /> {t('discountOffer.cancel')}
               </button>
             )}
-            {o.message && <p className="basis-full text-xs text-ink-secondary italic">{o.message}</p>}
+            {o.message && <p className="basis-full text-xs text-ink-secondary italic whitespace-pre-line">{o.message}</p>}
           </div>
         ))}
       </div>
@@ -102,6 +115,16 @@ const DiscountOffers = ({ clientId, clientName }: Props) => {
           onClose={() => setOpen(false)}
           onFailed={load}
           onSent={(ok) => { setOpen(false); setNotice(ok ? t('discountOffer.sentOk') : null); load(); }}
+        />
+      )}
+      {messageOpen && info && (
+        <MessageModal
+          clientId={clientId}
+          clientName={clientName}
+          info={info}
+          onClose={() => setMessageOpen(false)}
+          onFailed={load}
+          onSent={() => { setMessageOpen(false); setNotice(t('discountOffer.messageSentOk')); load(); }}
         />
       )}
     </div>
@@ -199,6 +222,95 @@ const DiscountOfferModal = ({ clientId, clientName, info, fmt, onClose, onSent, 
             {channelBox(telegram, info.telegramLinked, setTelegram, <Send size={14} />, 'Telegram', t('discountOffer.noTelegram'))}
           </div>
           {noChannels && <p className="text-sm text-amber-700 dark:text-amber-400 mt-2">{t('discountOffer.noChannels')}</p>}
+        </div>
+
+        {error && <p className="text-sm text-red-600">{error}</p>}
+
+        <div className="flex justify-end gap-2 pt-2">
+          <button type="button" onClick={onClose} className="btn btn-secondary">{t('common.close')}</button>
+          <button type="button" onClick={send} disabled={saving || !valid} className="btn btn-primary">
+            {saving ? t('discountOffer.sending') : t('discountOffer.send')}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+};
+
+interface MessageModalProps {
+  clientId: string;
+  clientName: string;
+  info: DiscountOffersInfo;
+  onClose: () => void;
+  onSent: () => void;
+  onFailed: () => void;
+}
+
+// Просте повідомлення клієнту (без знижки): текст + канали.
+const MessageModal = ({ clientId, clientName, info, onClose, onSent, onFailed }: MessageModalProps) => {
+  const { t } = useLocale();
+  const [message, setMessage] = useState('');
+  const [email, setEmail] = useState(info.hasEmail);
+  const [telegram, setTelegram] = useState(info.telegramLinked);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const firstName = clientName.split(/\s+/)[0];
+  const noChannels = !info.hasEmail && !info.telegramLinked;
+  const valid = message.trim().length > 0 && (email || telegram);
+
+  const send = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      const channels = [...(email ? ['email' as const] : []), ...(telegram ? ['telegram' as const] : [])];
+      const sent = await clientApi.sendMessage(clientId, { message: message.trim(), channels });
+      if (sent.state === 'failed') {
+        setError(t('discountOffer.sendFailed'));
+        onFailed();
+        return;
+      }
+      onSent();
+    } catch (err) {
+      setError(getErrorMessage(err) || t('discountOffer.messageError'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const channelBox = (checked: boolean, available: boolean, onChange: (v: boolean) => void, icon: React.ReactNode, label: string, hint: string) => (
+    <label className={`inline-flex items-center gap-2 px-3 py-2 rounded-md border text-sm ${available ? 'border-line cursor-pointer' : 'border-line opacity-50 cursor-not-allowed'}`}>
+      <input type="checkbox" checked={checked && available} disabled={!available} onChange={(e) => onChange(e.target.checked)} />
+      {icon} {label}
+      {!available && <span className="text-xs text-ink-muted">({hint})</span>}
+    </label>
+  );
+
+  return (
+    <Modal isOpen onClose={onClose} title={t('discountOffer.messageModalTitle', { name: clientName })} size="md">
+      <div className="space-y-4">
+        <p className="text-sm text-ink-secondary">{t('discountOffer.messageIntro')}</p>
+
+        <label className="block">
+          <span className="field-label">{t('discountOffer.messageText')}</span>
+          <textarea rows={4} maxLength={1000} value={message} onChange={(e) => setMessage(e.target.value)}
+            className="field-input" placeholder={t('discountOffer.messageTextPlaceholder')} autoFocus />
+          <span className="block text-right text-xs text-ink-muted mt-1">{message.length}/1000</span>
+        </label>
+
+        {message.trim() && (
+          <div className="rounded-md border border-line bg-canvas-soft p-4">
+            <p className="text-sm font-semibold text-ink">{t('discountOffer.messagePreviewHello', { name: firstName })}</p>
+            <p className="text-sm text-ink-secondary mt-2 whitespace-pre-line">{message.trim()}</p>
+          </div>
+        )}
+
+        <div>
+          <span className="field-label">{t('discountOffer.channels')}</span>
+          <div className="flex flex-wrap gap-2">
+            {channelBox(email, info.hasEmail, setEmail, <Mail size={14} />, 'Email', t('discountOffer.noEmail'))}
+            {channelBox(telegram, info.telegramLinked, setTelegram, <Send size={14} />, 'Telegram', t('discountOffer.noTelegram'))}
+          </div>
+          {noChannels && <p className="text-sm text-amber-700 dark:text-amber-400 mt-2">{t('discountOffer.messageNoChannels')}</p>}
         </div>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
