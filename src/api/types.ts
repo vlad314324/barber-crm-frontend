@@ -192,15 +192,17 @@ export interface BirthdayGreetingInfo {
 }
 
 // Персональна знижка з картки клієнта (GET /clients/:id/discount-offers).
+// kind 'message' — просте повідомлення без знижки (полів знижки немає).
 export interface DiscountOffer {
   _id: string;
+  kind?: 'discount' | 'message';
   discountPercent: number;
   validDays: number;
   validFrom: string; // YYYY-MM-DD
   validUntil: string; // YYYY-MM-DD, останній день візиту зі знижкою
   message: string;
   channels: { email: boolean; telegram: boolean };
-  state: 'active' | 'used' | 'expired' | 'cancelled' | 'failed';
+  state: 'active' | 'used' | 'expired' | 'cancelled' | 'failed' | 'delivered';
   createdBy?: string;
   sentAt?: string;
   createdAt: string;

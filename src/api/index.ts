@@ -115,6 +115,8 @@ export const clientApi = {
     (await api.get(`/clients/${clientId}/discount-offers`)).data,
   sendDiscountOffer: async (clientId: string, data: DiscountOfferInput): Promise<DiscountOffer> =>
     (await api.post(`/clients/${clientId}/discount-offer`, data)).data,
+  sendMessage: async (clientId: string, data: { message: string; channels: ('email' | 'telegram')[] }): Promise<DiscountOffer> =>
+    (await api.post(`/clients/${clientId}/message`, data)).data,
   cancelDiscountOffer: async (clientId: string, offerId: string): Promise<DiscountOffer> =>
     (await api.delete(`/clients/${clientId}/discount-offers/${offerId}`)).data,
   addNote: async (id: string, text: string): Promise<ClientNote[]> =>
