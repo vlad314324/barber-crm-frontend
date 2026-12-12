@@ -482,6 +482,7 @@ export interface ShopSettings {
   bookingMinLeadMinutes?: number;
   // Запрошувати клієнтів залишити відгук після візиту «Виконано»
   reviewRequestsEnabled?: boolean;
+  clientTelegramEnabled?: boolean;
   // Додаткові поля форми бронювання (режим для кожного)
   bookingFields?: BookingFields;
 }

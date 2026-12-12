@@ -84,12 +84,18 @@ const Settings = () => {
   const [telegramDeepLink, setTelegramDeepLink] = useState<string | null>(null);
   const [telegramBusy, setTelegramBusy] = useState(false);
   const [telegramError, setTelegramError] = useState('');
+  // Telegram для клієнтів салону (кнопка підписки після бронювання) —
+  // зберігається одразу при перемиканні, окремо від загальної форми.
+  const [clientTg, setClientTg] = useState<boolean | null>(null);
+  const [clientTgBusy, setClientTgBusy] = useState(false);
+  const [clientTgError, setClientTgError] = useState('');
 
   const loadSettings = () => {
     setLoading(true);
     setLoadError('');
     api.get('/settings').then(r => {
       const data = r.data;
+      setClientTg(data.clientTelegramEnabled !== false);
       setSettings({
         ...data,
         workingHours: data.workingHours || {},
@@ -201,6 +207,20 @@ const Settings = () => {
       setTelegramError(getErrorMessage(err) || t('settings.telegramError'));
     } finally {
       setTelegramBusy(false);
+    }
+  };
+
+  const handleClientTgToggle = async (value: boolean) => {
+    setClientTgError('');
+    setClientTg(value);
+    setClientTgBusy(true);
+    try {
+      await api.put('/settings', { clientTelegramEnabled: value });
+    } catch (err) {
+      setClientTg(!value);
+      setClientTgError(getErrorMessage(err) || t('settings.clientTgError'));
+    } finally {
+      setClientTgBusy(false);
     }
   };
 
@@ -776,6 +796,33 @@ const Settings = () => {
       <div className="max-w-xl space-y-4">
         {telegramCard}
         {telegramLinked === true && <p className="text-sm text-ink-muted px-1">{t('settings.telegramPrefsInBot')}</p>}
+        {isAdmin && clientTg !== null && (
+          <div className="ds-card overflow-hidden">
+            <div className="ds-card-header">
+              <div>
+                <h2 className="text-base font-semibold text-ink flex items-center gap-2">
+                  <Send size={18} className="text-brand" /> {t('settings.clientTgTitle')}
+                </h2>
+                <p className="text-sm text-ink-muted mt-0.5">{t('settings.clientTgDesc')}</p>
+              </div>
+            </div>
+            <div className="px-6 py-5 space-y-2">
+              <div className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  id="clientTelegramEnabled"
+                  checked={clientTg}
+                  disabled={clientTgBusy}
+                  onChange={e => handleClientTgToggle(e.target.checked)}
+                  className="w-4 h-4 text-brand rounded flex-shrink-0 focus:ring-brand"
+                />
+                <label htmlFor="clientTelegramEnabled" className="field-label !mb-0">{t('settings.clientTgToggle')}</label>
+              </div>
+              <p className="text-xs text-ink-muted">{clientTg ? t('settings.clientTgOnHint') : t('settings.clientTgOffHint')}</p>
+              {clientTgError && <p className="text-sm text-red-600">{clientTgError}</p>}
+            </div>
+          </div>
+        )}
         {isAdmin && <SmsCreditsCard />}
       </div>
       )}
