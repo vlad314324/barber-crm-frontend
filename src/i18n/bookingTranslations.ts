@@ -54,6 +54,7 @@ interface BookingDict {
     confirmSelection: string;
     aboutTitle: string;
     workingHoursTitle: string;
+    dayOff: string;
     locationTitle: string;
     noCoordinates: string;
     chooseService: string;
@@ -153,6 +154,7 @@ const uk: BookingDict = {
     confirmSelection: 'Готово',
     aboutTitle: 'Про заклад',
     workingHoursTitle: 'Години роботи',
+    dayOff: 'Вихідний',
     locationTitle: 'Місцезнаходження',
     noCoordinates: 'Адміністратор ще не вказав координати на карті',
     chooseService: 'Оберіть послугу',
@@ -252,6 +254,7 @@ const en: BookingDict = {
     confirmSelection: 'Done',
     aboutTitle: 'About this place',
     workingHoursTitle: 'Working hours',
+    dayOff: 'Closed',
     locationTitle: 'Location',
     noCoordinates: 'The admin hasn’t set map coordinates yet',
     chooseService: 'Choose a service',
@@ -351,6 +354,7 @@ const cs: BookingDict = {
     confirmSelection: 'Hotovo',
     aboutTitle: 'O salonu',
     workingHoursTitle: 'Otevírací doba',
+    dayOff: 'Zavřeno',
     locationTitle: 'Poloha',
     noCoordinates: 'Administrátor zatím nenastavil souřadnice na mapě',
     chooseService: 'Vyberte službu',
@@ -450,6 +454,7 @@ const pl: BookingDict = {
     confirmSelection: 'Gotowe',
     aboutTitle: 'O salonie',
     workingHoursTitle: 'Godziny otwarcia',
+    dayOff: 'Nieczynne',
     locationTitle: 'Lokalizacja',
     noCoordinates: 'Administrator nie ustawił jeszcze współrzędnych na mapie',
     chooseService: 'Wybierz usługę',
@@ -549,6 +554,7 @@ const de: BookingDict = {
     confirmSelection: 'Fertig',
     aboutTitle: 'Über den Salon',
     workingHoursTitle: 'Öffnungszeiten',
+    dayOff: 'Geschlossen',
     locationTitle: 'Standort',
     noCoordinates: 'Der Administrator hat noch keine Kartenkoordinaten festgelegt',
     chooseService: 'Leistung wählen',
