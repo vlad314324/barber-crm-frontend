@@ -17,6 +17,8 @@ interface Props {
   // Список уже всередині модалки — форму привітання показуємо на його
   // місці, а не окремою модалкою поверх.
   inlineGreeting?: boolean;
+  // Скільки днів народження знайдено за період — дашборд ховає блок, коли 0.
+  onLoaded?: (count: number) => void;
 }
 
 const PERIODS = [7, 30, 90];
@@ -25,7 +27,7 @@ const initials = (name: string) => name.split(/\s+/).map((p) => p[0]).join('').s
 
 // Найближчі дні народження клієнтів зі швидкими діями для персональної
 // пропозиції: Instagram, скопіювати телефон, скопіювати готове привітання.
-const UpcomingBirthdays = ({ initialDays = 30, showPeriodSwitch = false, limit, inlineGreeting = false }: Props) => {
+const UpcomingBirthdays = ({ initialDays = 30, showPeriodSwitch = false, limit, inlineGreeting = false, onLoaded }: Props) => {
   const { t, lang } = useLocale();
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
@@ -40,10 +42,10 @@ const UpcomingBirthdays = ({ initialDays = 30, showPeriodSwitch = false, limit, 
     let cancelled = false;
     setError(false);
     clientApi.birthdays(days)
-      .then((r) => { if (!cancelled) setItems(r); })
+      .then((r) => { if (!cancelled) { setItems(r); onLoaded?.(r.length); } })
       .catch(() => { if (!cancelled) setError(true); });
     return () => { cancelled = true; };
-  }, [days]);
+  }, [days, onLoaded]);
   useEffect(() => load(), [load]);
 
   const copy = async (key: string, text: string) => {

@@ -19,6 +19,7 @@ const Dashboard = () => {
   const currency = useShopCurrency();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
+  const [birthdayCount, setBirthdayCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -185,7 +186,9 @@ const Dashboard = () => {
         </div>
       </div>
 
-      <div className="ds-card overflow-hidden">
+      {/* Блок ховається, коли в найближчі 90 днів немає жодного дня
+          народження, і з'являється знову, щойно такий з'явиться. */}
+      <div className={`ds-card overflow-hidden ${birthdayCount === 0 ? 'hidden' : ''}`}>
         <div className="ds-card-header">
           <div className="flex items-center">
             <Cake size={18} className="mr-2 text-brand" />
@@ -194,34 +197,45 @@ const Dashboard = () => {
           <Link to="/clients?birthdays=1" className="text-sm font-medium text-brand hover:text-brand-dark">{t('birthdays.showAll')}</Link>
         </div>
         <div className="px-5 py-1">
-          <UpcomingBirthdays initialDays={30} limit={5} />
+          <UpcomingBirthdays initialDays={90} limit={5} onLoaded={setBirthdayCount} />
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="ds-card overflow-hidden">
+        <div className="ds-card overflow-hidden flex flex-col">
           <div className="ds-card-header">
             <div className="flex items-center">
               <TrendingUp size={18} className="mr-2 text-brand" />
               <h3 className="text-base font-semibold text-ink">{t('dashboard.revenue7Days')}</h3>
             </div>
           </div>
-          <div className="p-5">
+          {/* Графік заповнює картку (вона тягнеться до висоти сусідньої) і
+              стоїть на її низу; стовпчик і сума над ним позиціонуються
+              абсолютно в межах своєї колонки, тож нічого не вилазить угору. */}
+          <div className="p-5 flex-1 flex flex-col">
             {loading ? (
               <p className="text-sm text-center text-ink-muted py-4">{t('common.loading')}</p>
             ) : (
-              <div className="flex items-end gap-2 h-32">
-                {revenueByDay.map(d => (
-                  <Link key={d.ymd} to={`/appointments?date=${d.ymd}`}
-                    className="group flex-1 flex flex-col items-center gap-1 rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
-                    <span className="text-xs text-ink-muted">{formatPrice(d.revenue, currency)}</span>
-                    <div
-                      className="w-full bg-brand rounded-t transition-all group-hover:bg-brand-dark"
-                      style={{ height: `${Math.max((d.revenue / maxRev) * 128, d.revenue > 0 ? 6 : 3)}px` }}
-                    />
-                    <span className="text-xs text-ink-muted group-hover:text-brand">{d.day}</span>
-                  </Link>
-                ))}
+              <div className="flex-1 min-h-[180px] flex gap-2">
+                {revenueByDay.map(d => {
+                  const pct = d.revenue > 0 ? Math.max((d.revenue / maxRev) * 80, 3) : 0;
+                  return (
+                    <Link key={d.ymd} to={`/appointments?date=${d.ymd}`}
+                      className="group flex-1 flex flex-col items-center gap-1.5 rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                      <div className="relative flex-1 w-full">
+                        <span className="absolute inset-x-0 text-center text-xs text-ink-muted whitespace-nowrap"
+                          style={{ bottom: `calc(${pct}% + 4px)` }}>
+                          {formatPrice(d.revenue, currency)}
+                        </span>
+                        <div
+                          className="absolute inset-x-0 bottom-0 bg-brand rounded-t transition-all group-hover:bg-brand-dark"
+                          style={{ height: d.revenue > 0 ? `${pct}%` : '3px' }}
+                        />
+                      </div>
+                      <span className="text-xs text-ink-muted group-hover:text-brand">{d.day}</span>
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </div>
