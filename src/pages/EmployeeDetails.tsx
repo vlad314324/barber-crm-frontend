@@ -10,6 +10,7 @@ import Stars from '../components/reviews/Stars';
 import { useLocale } from '../i18n/LocaleContext';
 import { useShopCurrency } from '../context/SettingsContext';
 import { formatPrice } from '../utils/money';
+import MonthBreakdown from '../components/reports/MonthBreakdown';
 
 const BAR_HEIGHT = 100;
 
@@ -21,6 +22,7 @@ const EmployeeDetails = () => {
   const [employee, setEmployee] = useState<Employee | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [stats, setStats] = useState<EmployeeStats | null>(null);
+  const [selectedYm, setSelectedYm] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [reviews, setReviews] = useState<Review[]>([]);
   const navigate = useNavigate();
@@ -153,24 +155,34 @@ const EmployeeDetails = () => {
 
       {/* Monthly earnings chart */}
       <div className="ds-card p-6">
-        <h3 className="text-base font-semibold text-ink flex items-center gap-2 mb-6">
+        <h3 className="text-base font-semibold text-ink flex items-center gap-2">
           <TrendingUp size={18} className="text-brand" /> {t('employeeDetails.earningsChartTitle')}
         </h3>
+        <p className="text-xs text-ink-muted mt-0.5 mb-6">{t('reports.monthOpenHint')}</p>
         <div className="flex items-end gap-1" style={{ height: `${BAR_HEIGHT + 40}px` }}>
           {(stats?.monthlyEarnings || []).map((m, i) => (
-            <div key={i} className="flex-1 flex flex-col items-center gap-1 group">
+            <button key={i} type="button" disabled={!m.ym}
+              onClick={() => m.ym && setSelectedYm(prev => (prev === m.ym ? null : m.ym!))}
+              aria-pressed={selectedYm === m.ym}
+              className="flex-1 flex flex-col items-center gap-1 group cursor-pointer disabled:cursor-default">
               <span className="text-xs text-ink-muted opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                 {formatPrice(m.amount, currency)}
               </span>
               <div
-                className="w-full bg-brand hover:bg-brand-dark rounded-t transition-colors"
+                className={`w-full rounded-t transition-colors ${
+                  selectedYm && selectedYm !== m.ym ? 'bg-brand/40 group-hover:bg-brand/70' : 'bg-brand group-hover:bg-brand-dark'
+                }`}
                 style={{ height: `${barPx(m.amount)}px` }}
               />
-              <span className="text-xs text-ink-muted">{m.month}</span>
-            </div>
+              <span className={`text-xs ${selectedYm === m.ym ? 'text-ink font-semibold' : 'text-ink-muted'}`}>{m.month}</span>
+            </button>
           ))}
         </div>
       </div>
+
+      {selectedYm && id && (
+        <MonthBreakdown ym={selectedYm} employeeId={id} isAdmin currency={currency} onClose={() => setSelectedYm(null)} />
+      )}
 
       {/* Clients */}
       <div ref={clientsPaged.anchorRef} className="ds-card overflow-hidden scroll-mt-4">

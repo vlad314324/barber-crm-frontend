@@ -24,11 +24,12 @@ interface Props {
   isAdmin: boolean;
   currency: string;
   onClose: () => void;
+  employeeId?: string;   // лише цей майстер (сторінка майстра)
 }
 
 // Розбивка місяця по днях — відкривається кліком на стовпчик «Виручка за
 // 12 місяців». Клік на день веде в календар записів цього дня.
-const MonthBreakdown = ({ ym, isAdmin, currency, onClose }: Props) => {
+const MonthBreakdown = ({ ym, isAdmin, currency, onClose, employeeId }: Props) => {
   const { t, lang } = useLocale();
   const navigate = useNavigate();
   const locale = lang === 'en' ? 'en-US' : 'uk-UA';
@@ -39,11 +40,11 @@ const MonthBreakdown = ({ ym, isAdmin, currency, onClose }: Props) => {
     let cancelled = false;
     setData(null);
     setError(false);
-    api.get<MonthData>('/analytics/month', { params: { month: ym } })
+    api.get<MonthData>('/analytics/month', { params: { month: ym, ...(employeeId ? { employeeId } : {}) } })
       .then(r => { if (!cancelled) setData(r.data); })
       .catch(() => { if (!cancelled) setError(true); });
     return () => { cancelled = true; };
-  }, [ym]);
+  }, [ym, employeeId]);
 
   const [y, m] = ym.split('-').map(Number);
   const rawTitle = new Date(Date.UTC(y, m - 1, 1))
