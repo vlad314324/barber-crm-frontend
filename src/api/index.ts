@@ -99,6 +99,7 @@ export const clientApi = {
   create: async (data: CreateClientDto): Promise<Client> => (await api.post('/clients', data)).data,
   update: async (id: string, data: Partial<CreateClientDto>): Promise<Client> => (await api.put(`/clients/${id}`, data)).data,
   delete: async (id: string): Promise<void> => { await api.delete(`/clients/${id}`); },
+  unlinkTelegram: async (id: string): Promise<void> => { await api.delete(`/clients/${id}/telegram`); },
   export: async (): Promise<Blob> => (await api.get('/clients/export', { responseType: 'blob' })).data,
   import: (file: File): Promise<ImportResult> => importFile('/clients/import', file),
   birthdays: async (days: number): Promise<UpcomingBirthday[]> =>

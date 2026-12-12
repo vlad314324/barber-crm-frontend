@@ -62,6 +62,20 @@ const ClientDetails = () => {
     fetchData();
   }, [id]);
 
+  const [unlinking, setUnlinking] = useState(false);
+  const handleUnlinkTelegram = async () => {
+    if (!client || !window.confirm(t('clientDetails.telegramUnlinkConfirm'))) return;
+    setUnlinking(true);
+    try {
+      await clientApi.unlinkTelegram(client._id);
+      setClient(prev => (prev ? { ...prev, telegramLinked: false } : prev));
+    } catch (err) {
+      alert(getErrorMessage(err) || t('clientDetails.telegramUnlinkError'));
+    } finally {
+      setUnlinking(false);
+    }
+  };
+
   const handleSave = async () => {
     if (!id || !formData.name || !formData.phone || !formData.email) return;
     setSaving(true);
@@ -171,10 +185,18 @@ const ClientDetails = () => {
               </dt>
               <dd className="mt-1 text-sm text-ink">{client.phone}</dd>
               {client.telegramLinked && (
-                <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#229ED9]/10 px-2 py-0.5 text-xs font-medium text-[#1a7fb0]"
-                  title={t('clientDetails.telegramLinkedHint')}>
-                  <Send size={11} /> {t('clientDetails.telegramLinked')}
-                </span>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#229ED9]/10 px-2 py-0.5 text-xs font-medium text-[#1a7fb0]"
+                    title={t('clientDetails.telegramLinkedHint')}>
+                    <Send size={11} /> {t('clientDetails.telegramLinked')}
+                  </span>
+                  {isAdmin && (
+                    <button type="button" onClick={handleUnlinkTelegram} disabled={unlinking}
+                      className="text-xs text-ink-muted underline hover:text-red-600 disabled:opacity-50">
+                      {t('clientDetails.telegramUnlink')}
+                    </button>
+                  )}
+                </div>
               )}
             </div>
             <div>
