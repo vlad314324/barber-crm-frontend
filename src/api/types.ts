@@ -261,6 +261,7 @@ export interface Appointment {
 }
 
 export interface EmployeeMonthlyEarning {
+  ym?: string; // YYYY-MM — для кліку на стовпчик
   month: string;
   amount: number;
   appointments: number;
