@@ -832,14 +832,24 @@ const BookingPage = () => {
             <div className="ds-card p-5 mb-4">
               <h4 className="text-sm font-semibold text-ink mb-3">{t('booking.workingHoursTitle')}</h4>
               <div className="grid grid-cols-7 gap-1 text-center">
-                {DAY_ORDER.map(day => {
+                {DAY_ORDER.map((day, i) => {
                   const d = branding.workingHours?.[day];
                   const off = !d || !d.isOpen;
+                  const isToday = (new Date().getDay() + 6) % 7 === i;
                   return (
                     <div key={day}>
-                      <p className="text-[11px] font-medium text-ink-muted">{t(`days.${day}`)}</p>
-                      <div className={`mt-0.5 py-1 rounded-xs text-[10px] leading-tight ${off ? 'bg-red-50 text-red-500' : 'bg-brand-soft text-brand-dark'}`}>
-                        {off ? '×' : `${d.from}`}
+                      <p className={`text-[11px] font-medium ${isToday ? 'text-ink' : 'text-ink-muted'}`}>{t(`days.${day}`)}</p>
+                      <div className={`mt-0.5 py-1 rounded-xs text-[10px] leading-tight tabular-nums ${
+                        off ? 'bg-canvas-soft text-ink-muted' : 'bg-brand-soft text-brand-dark'
+                      } ${isToday ? 'ring-1 ring-brand/50' : ''}`}>
+                        {off ? (
+                          <span className="block py-[5px]" title={t('booking.dayOff')} aria-label={t('booking.dayOff')}>×</span>
+                        ) : (
+                          <>
+                            <span className="block">{d.from}</span>
+                            <span className="block">{d.to}</span>
+                          </>
+                        )}
                       </div>
                     </div>
                   );
