@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Trash2 } from 'lucide-react';
 import { useLocale } from '../../i18n/LocaleContext';
 import { platformAuthApi, PartnerDetail } from '../../api/platformApi';
 import { getErrorMessage } from '../../utils/errors';
@@ -38,8 +39,11 @@ const PartnerDetailModal = ({ partnerId, onClose, onChanged }: Props) => {
   const [saveError, setSaveError] = useState('');
 
   const [payoutNote, setPayoutNote] = useState('');
+  const [noteText, setNoteText] = useState('');
+  const [noteSaving, setNoteSaving] = useState(false);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState('');
+  const [deleteError, setDeleteError] = useState('');
 
   const load = async () => {
     try {
@@ -85,6 +89,28 @@ const PartnerDetailModal = ({ partnerId, onClose, onChanged }: Props) => {
     }
   };
 
+  // Видалити можна, поки за партнером немає грошей (нарахувань, крім
+  // скасованих, і виплат) — інакше лишається «Вимкнути посилання».
+  const hasMoney = !!data && (data.payouts.length > 0 || data.commissions.some(c => c.status !== 'void'));
+
+  const handleDelete = async () => {
+    if (!data) return;
+    const msg = data.salons.length
+      ? t('partners.deleteConfirmSalons', { n: data.salons.length })
+      : t('partners.deleteConfirm');
+    if (!window.confirm(msg)) return;
+    setBusy(true);
+    setDeleteError('');
+    try {
+      await platformAuthApi.deletePartner(partnerId);
+      onChanged();
+      onClose();
+    } catch (err) {
+      setDeleteError(getErrorMessage(err) || 'Error');
+      setBusy(false);
+    }
+  };
+
   const toggleActive = async () => {
     if (!data) return;
     setBusy(true);
@@ -108,6 +134,31 @@ const PartnerDetailModal = ({ partnerId, onClose, onChanged }: Props) => {
       setActionError(getErrorMessage(err) || 'Error');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const addNote = async () => {
+    if (!noteText.trim() || !data) return;
+    setNoteSaving(true);
+    setActionError('');
+    try {
+      const comments = await platformAuthApi.addPartnerComment(partnerId, noteText.trim());
+      setData({ ...data, comments });
+      setNoteText('');
+    } catch (err) {
+      setActionError(getErrorMessage(err) || 'Error');
+    } finally {
+      setNoteSaving(false);
+    }
+  };
+
+  const deleteNote = async (commentId: string) => {
+    if (!data || !window.confirm(t('partners.noteDeleteConfirm'))) return;
+    try {
+      const comments = await platformAuthApi.deletePartnerComment(partnerId, commentId);
+      setData({ ...data, comments });
+    } catch (err) {
+      setActionError(getErrorMessage(err) || 'Error');
     }
   };
 
@@ -142,6 +193,46 @@ const PartnerDetailModal = ({ partnerId, onClose, onChanged }: Props) => {
               <CopyPartnerLinkButton code={p.code} />
             </div>
             {!p.isActive && <p className="text-xs text-amber-600 mt-1.5">{t('partners.inactiveHint')}</p>}
+          </div>
+
+          {/* Нотатки */}
+          <div className="pt-5 border-t border-line">
+            <h3 className="text-sm font-semibold text-ink mb-1">{t('partners.notesTitle')}</h3>
+            <p className="text-xs text-ink-muted mb-3">{t('partners.notesHint')}</p>
+            <div className="flex gap-2 mb-3">
+              <textarea
+                className="field-input flex-1 py-2"
+                rows={2}
+                maxLength={2000}
+                placeholder={t('partners.notePlaceholder')}
+                value={noteText}
+                onChange={e => setNoteText(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) addNote(); }}
+              />
+              <button onClick={addNote} disabled={noteSaving || !noteText.trim()} className="btn btn-secondary self-end">
+                {t('partners.noteAdd')}
+              </button>
+            </div>
+            {data.comments.length === 0 && <p className="text-sm text-ink-muted">{t('partners.noNotes')}</p>}
+            {data.comments.length > 0 && (
+              <div className="space-y-2 max-h-64 overflow-y-auto">
+                {data.comments.map(c => (
+                  <div key={c.id} className="group bg-canvas-soft rounded-sm px-3 py-2">
+                    <div className="flex items-center justify-between gap-2 text-xs text-ink-muted mb-1">
+                      <span className="font-medium text-ink-secondary">{c.authorName}</span>
+                      <span className="flex items-center gap-2">
+                        {new Date(c.createdAt).toLocaleString(locale)}
+                        <button onClick={() => deleteNote(c.id)} className="opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-red-600 transition-opacity"
+                          aria-label={t('partners.noteDelete')} title={t('partners.noteDelete')}>
+                          <Trash2 size={13} />
+                        </button>
+                      </span>
+                    </div>
+                    <p className="text-sm text-ink whitespace-pre-wrap break-words">{c.text}</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* До виплати */}
@@ -302,7 +393,13 @@ const PartnerDetailModal = ({ partnerId, onClose, onChanged }: Props) => {
               <button onClick={toggleActive} disabled={busy} className="btn btn-secondary">
                 {p.isActive ? t('partners.deactivate') : t('partners.activate')}
               </button>
+              <button onClick={handleDelete} disabled={busy || hasMoney} className="btn btn-danger sm:ml-auto"
+                title={hasMoney ? t('partners.deleteBlocked') : undefined}>
+                {t('partners.delete')}
+              </button>
             </div>
+            <p className="text-xs text-ink-muted mt-2">{t(hasMoney ? 'partners.deleteBlocked' : 'partners.deleteHint')}</p>
+            {deleteError && <p className="text-sm text-red-600 mt-2">{deleteError}</p>}
           </div>
         </div>
       )}

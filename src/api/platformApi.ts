@@ -303,11 +303,19 @@ export interface PartnerPayout {
   note: string;
 }
 
+export interface PartnerComment {
+  id: string;
+  text: string;
+  authorName: string;
+  createdAt: string;
+}
+
 export interface PartnerDetail {
   partner: Partner;
   salons: PartnerSalon[];
   commissions: PartnerCommission[];
   payouts: PartnerPayout[];
+  comments: PartnerComment[];
 }
 
 export const PAYMENT_CURRENCIES = ['CZK', 'PLN', 'EUR', 'UAH', 'USD', 'GBP'] as const;
@@ -378,6 +386,14 @@ export const platformAuthApi = {
     (await platformApi.get(`/partners/${id}`)).data,
   markPartnerPaid: async (id: string, currency: string, note?: string): Promise<PartnerPayout> =>
     (await platformApi.post(`/partners/${id}/payouts`, { currency, note })).data,
+  // Лише без нарахувань і виплат (інакше 409 PARTNER_HAS_HISTORY).
+  deletePartner: async (id: string): Promise<{ deleted: boolean; detachedSalons: number }> =>
+    (await platformApi.delete(`/partners/${id}`)).data,
+  // Нотатки партнера; обидва повертають оновлений список (новіші зверху).
+  addPartnerComment: async (id: string, text: string): Promise<PartnerComment[]> =>
+    (await platformApi.post(`/partners/${id}/comments`, { text })).data,
+  deletePartnerComment: async (id: string, commentId: string): Promise<PartnerComment[]> =>
+    (await platformApi.delete(`/partners/${id}/comments/${commentId}`)).data,
   voidPartnerCommission: async (commissionId: string): Promise<void> => {
     await platformApi.post(`/partners/commissions/${commissionId}/void`);
   },
