@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Handshake } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { salonApi } from '../api';
 import { useLocale } from '../i18n/LocaleContext';
 import LanguageToggle from '../components/LanguageToggle';
+import PhoneInput from '../components/PhoneInput';
 import { defaultRouteForRole } from '../utils/roleRoutes';
 import { resolveErrorMessage } from '../utils/errors';
 import { getPasswordError } from '../utils/passwordValidation';
@@ -25,14 +26,22 @@ const sanitizeSlug = (value: string): string =>
 const slugify = (value: string): string =>
   sanitizeSlug(value).slice(0, MAX_SLUG_LEN).replace(/-+$/, '');
 
+// + і 8–15 цифр — та сама перевірка, що на сервері.
+const isValidPhone = (value: string) => /^\+\d{8,15}$/.test(value.replace(/[\s\-()]/g, ''));
+
 const RegisterSalon = () => {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const navigate = useNavigate();
   const { registerSalon } = useAuth();
   const [searchParams] = useSearchParams();
   const invitationToken = searchParams.get('token') || '';
+  // Партнерське посилання (/register-salon?ref=КОД) — реєстрація без
+  // запрошення, але з обовʼязковим телефоном власника.
+  const partnerCode = searchParams.get('ref') || '';
+  const viaPartner = !invitationToken && !!partnerCode;
 
   const [invitationStatus, setInvitationStatus] = useState<'checking' | 'valid' | 'invalid'>('checking');
+  const [partnerName, setPartnerName] = useState('');
 
   const [salonName, setSalonName] = useState('');
   const [slug, setSlug]           = useState('');
@@ -42,11 +51,21 @@ const RegisterSalon = () => {
   const [ownerEmail, setOwnerEmail] = useState('');
   const [ownerPassword, setOwnerPassword]   = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [ownerPhone, setOwnerPhone] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [error, setError]     = useState('');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    if (viaPartner) {
+      salonApi.validatePartner(partnerCode)
+        .then(res => {
+          setPartnerName(res.partnerName);
+          setInvitationStatus('valid');
+        })
+        .catch(() => setInvitationStatus('invalid'));
+      return;
+    }
     if (!invitationToken) {
       setInvitationStatus('invalid');
       return;
@@ -57,7 +76,11 @@ const RegisterSalon = () => {
         setInvitationStatus('valid');
       })
       .catch(() => setInvitationStatus('invalid'));
-  }, [invitationToken]);
+  }, [invitationToken, partnerCode, viaPartner]);
+
+  const phoneOk = isValidPhone(ownerPhone);
+  // Лише код країни без номера — вважаємо порожнім.
+  const phoneEntered = /\d{4,}/.test(ownerPhone.replace(/^\+\d{1,3}/, ''));
 
   const handleSalonNameChange = (value: string) => {
     setSalonName(value);
@@ -80,6 +103,14 @@ const RegisterSalon = () => {
       setError(t('registerSalon.passwordMismatch'));
       return;
     }
+    if (viaPartner && !phoneEntered) {
+      setError(t('registerSalon.phoneRequired'));
+      return;
+    }
+    if (phoneEntered && !phoneOk) {
+      setError(t('registerSalon.phoneInvalid'));
+      return;
+    }
     setLoading(true); setError('');
     try {
       const user = await registerSalon({
@@ -88,7 +119,9 @@ const RegisterSalon = () => {
         ownerName,
         ownerEmail,
         ownerPassword,
-        token: invitationToken,
+        ...(viaPartner ? { ref: partnerCode } : { token: invitationToken }),
+        ...(phoneEntered ? { ownerPhone } : {}),
+        lang,
       });
       navigate(defaultRouteForRole(user.role));
     } catch (err) {
@@ -122,14 +155,24 @@ const RegisterSalon = () => {
 
           {invitationStatus === 'invalid' && (
             <div className="text-center py-4">
-              <h2 className="text-lg font-bold text-ink mb-2">{t('registerSalon.invitationInvalidTitle')}</h2>
-              <p className="text-sm text-ink-secondary">{t('registerSalon.invitationInvalidDesc')}</p>
+              <h2 className="text-lg font-bold text-ink mb-2">
+                {t(viaPartner ? 'registerSalon.partnerInvalidTitle' : 'registerSalon.invitationInvalidTitle')}
+              </h2>
+              <p className="text-sm text-ink-secondary">
+                {t(viaPartner ? 'registerSalon.partnerInvalidDesc' : 'registerSalon.invitationInvalidDesc')}
+              </p>
             </div>
           )}
 
           {invitationStatus === 'valid' && (
           <>
           <h2 className="text-lg font-bold text-ink mb-5">{t('registerSalon.title')}</h2>
+          {viaPartner && partnerName && (
+            <div className="flex items-center gap-2 bg-brand-extra-soft text-brand-dark rounded-sm px-3 py-2 mb-5 text-sm">
+              <Handshake size={16} className="shrink-0" />
+              <span>{t('registerSalon.partnerInviteBadge', { name: partnerName })}</span>
+            </div>
+          )}
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label className="field-label">{t('registerSalon.salonNameLabel')}</label>
@@ -187,9 +230,25 @@ const RegisterSalon = () => {
                 value={ownerEmail}
                 onChange={e => setOwnerEmail(e.target.value)}
                 autoComplete="email"
-                readOnly
+                readOnly={!viaPartner}
               />
-              <p className="text-xs text-ink-muted mt-1.5">{t('registerSalon.emailLockedHint')}</p>
+              {!viaPartner && <p className="text-xs text-ink-muted mt-1.5">{t('registerSalon.emailLockedHint')}</p>}
+            </div>
+
+            <div>
+              <label className="field-label" htmlFor="owner-phone">
+                {t('registerSalon.ownerPhoneLabel')}
+                {viaPartner
+                  ? <span className="text-red-500"> *</span>
+                  : <span className="text-ink-muted font-normal"> ({t('registerSalon.ownerPhoneOptional')})</span>}
+              </label>
+              <PhoneInput
+                id="owner-phone"
+                value={ownerPhone}
+                onChange={setOwnerPhone}
+                invalid={phoneEntered && !phoneOk}
+              />
+              <p className="text-xs text-ink-muted mt-1.5">{t('registerSalon.ownerPhoneHint')}</p>
             </div>
 
             <div>
@@ -229,7 +288,7 @@ const RegisterSalon = () => {
               </div>
             )}
 
-            <button type="submit" disabled={loading} className="btn btn-primary w-full py-3">
+            <button type="submit" disabled={loading || (viaPartner && !phoneOk)} className="btn btn-primary w-full py-3">
               {loading ? t('registerSalon.submitting') : t('registerSalon.submit')}
             </button>
           </form>

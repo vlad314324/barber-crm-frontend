@@ -16,7 +16,7 @@ import { getSalonSlug, clearSalonSlug } from '../utils/tenant';
 export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 // Endpoints that live outside the salon-slug namespace.
-const TENANT_LESS_PREFIXES = ['/salons/register', '/salons/invitations'];
+const TENANT_LESS_PREFIXES = ['/salons/register', '/salons/invitations', '/salons/partners'];
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -74,6 +74,8 @@ export const salonApi = {
     (await api.post('/salons/register', data)).data,
   validateInvitation: async (token: string): Promise<{ email: string }> =>
     (await api.get(`/salons/invitations/${token}`)).data,
+  validatePartner: async (code: string): Promise<{ partnerName: string }> =>
+    (await api.get(`/salons/partners/${encodeURIComponent(code)}`)).data,
 };
 
 export const authApi = {
