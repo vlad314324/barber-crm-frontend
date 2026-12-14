@@ -12,6 +12,8 @@ const PartnersTab = () => {
   const { t, lang } = useLocale();
   const [partners, setPartners] = useState<Partner[] | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  // Підвкладки списку: активні / вимкнені партнери.
+  const [view, setView] = useState<'active' | 'inactive'>('active');
 
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
@@ -49,6 +51,11 @@ const PartnersTab = () => {
   };
 
   const owedTotals = (p: Partner) => p.totals.filter(x => x.owed > 0);
+  const counts = {
+    active: (partners || []).filter(p => p.isActive).length,
+    inactive: (partners || []).filter(p => !p.isActive).length,
+  };
+  const visible = (partners || []).filter(p => (view === 'active' ? p.isActive : !p.isActive));
 
   return (
     <div className="space-y-6">
@@ -87,7 +94,20 @@ const PartnersTab = () => {
       </div>
 
       <div className="ds-card p-6">
-        <h2 className="text-lg font-bold text-ink mb-5">{t('partners.listTitle')}</h2>
+        <h2 className="text-lg font-bold text-ink mb-4">{t('partners.listTitle')}</h2>
+        <div className="flex flex-wrap gap-2 mb-5">
+          {(['active', 'inactive'] as const).map(v => (
+            <button
+              key={v}
+              onClick={() => setView(v)}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                view === v ? 'bg-brand text-white' : 'bg-canvas-soft text-ink-secondary hover:text-ink'
+              }`}
+            >
+              {t(v === 'active' ? 'partners.viewActive' : 'partners.viewInactive')} ({counts[v]})
+            </button>
+          ))}
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -100,12 +120,12 @@ const PartnersTab = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {(partners || []).map(p => (
+              {visible.map(p => (
                 <tr key={p.id} className="hover:bg-canvas-soft cursor-pointer" onClick={() => setOpenId(p.id)}>
                   <td className="py-2.5">
                     <div className="font-medium text-ink">{p.name}</div>
                     <div className="text-xs text-ink-muted">
-                      {p.code}{!p.isActive && <span className="ml-2 text-amber-600">{t('partners.inactive')}</span>}
+                      {p.code}
                     </div>
                   </td>
                   <td className="py-2.5 text-ink-secondary">{p.commissionPercent}% · {termLabel(p.commissionMonths, p.commissionFirstOnly, t)}</td>
@@ -120,8 +140,10 @@ const PartnersTab = () => {
                   <td className="py-2.5"><CopyPartnerLinkButton code={p.code} /></td>
                 </tr>
               ))}
-              {partners && partners.length === 0 && (
-                <tr><td colSpan={5} className="py-4 text-center text-ink-muted">{t('partners.empty')}</td></tr>
+              {partners && visible.length === 0 && (
+                <tr><td colSpan={5} className="py-4 text-center text-ink-muted">
+                  {t(view === 'active' ? 'partners.empty' : 'partners.emptyInactive')}
+                </td></tr>
               )}
             </tbody>
           </table>
