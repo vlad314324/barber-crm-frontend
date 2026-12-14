@@ -393,7 +393,11 @@ export interface RegisterSalonDto {
   ownerName: string;
   ownerEmail: string;
   ownerPassword: string;
-  token: string;
+  // Запрошення від платформи або партнерський код (?ref=) — одне з двох.
+  token?: string;
+  ref?: string;
+  ownerPhone?: string;
+  lang?: string;
 }
 
 export interface AuthUser {

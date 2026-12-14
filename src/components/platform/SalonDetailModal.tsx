@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useLocale } from '../../i18n/LocaleContext';
-import { platformAuthApi, PlatformSalon } from '../../api/platformApi';
+import { platformAuthApi, PlatformSalon, PAYMENT_CURRENCIES } from '../../api/platformApi';
 import { getErrorMessage } from '../../utils/errors';
 import { getSalonStatus, daysUntil } from '../../utils/platformSalonStatus';
 import Modal from '../Modal';
 import SalonFunnelSection from './SalonFunnelSection';
 import SalonUsageSection from './SalonUsageSection';
 import SalonMessagingSection from './SalonMessagingSection';
+import SalonPartnerSection from './SalonPartnerSection';
 
 interface SalonDetailModalProps {
   salon: PlatformSalon;
@@ -30,6 +31,9 @@ const SalonDetailModal = ({ salon, onClose, onUpdated }: SalonDetailModalProps) 
   const [periodDays, setPeriodDays] = useState(salon.subscriptionPeriodDays || 30);
   // '' — тариф не змінювати
   const [plan, setPlan] = useState<'' | 'solo' | 'studio'>('');
+  // Сума ручної оплати — необовʼязкова; з неї рахується комісія партнеру.
+  const [amount, setAmount] = useState('');
+  const [currency, setCurrency] = useState<string>('CZK');
   const [subSaving, setSubSaving] = useState(false);
   const [subError, setSubError] = useState('');
 
@@ -47,8 +51,14 @@ const SalonDetailModal = ({ salon, onClose, onUpdated }: SalonDetailModalProps) 
     setSubSaving(true);
     setSubError('');
     try {
-      const updated = await platformAuthApi.updateSubscription(salon.id, { paidAt, periodDays: Number(periodDays), ...(plan ? { plan } : {}) });
+      const updated = await platformAuthApi.updateSubscription(salon.id, {
+        paidAt,
+        periodDays: Number(periodDays),
+        ...(plan ? { plan } : {}),
+        ...(amount.trim() ? { amount: Number(amount.replace(',', '.')), currency } : {}),
+      });
       onUpdated(updated);
+      setAmount('');
     } catch (err) {
       setSubError(getErrorMessage(err) || 'Error');
     } finally {
@@ -88,6 +98,16 @@ const SalonDetailModal = ({ salon, onClose, onUpdated }: SalonDetailModalProps) 
   return (
     <Modal isOpen onClose={onClose} title={t('platformAdmin.modalTitle', { name: salon.name })} size="lg">
       <div className="space-y-6">
+        {/* Контакти власника */}
+        <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+          <span className="text-ink-secondary">{t('platformAdmin.tableOwner')}: <span className="text-ink">{salon.ownerEmail}</span></span>
+          {salon.ownerPhone && (
+            <span className="text-ink-secondary">
+              {t('registerSalon.ownerPhoneLabel')}: <a href={`tel:${salon.ownerPhone}`} className="text-brand font-medium hover:underline">{salon.ownerPhone}</a>
+            </span>
+          )}
+        </div>
+
         {/* Воронка бронювання */}
         <SalonFunnelSection salonId={salon.id} />
 
@@ -124,6 +144,17 @@ const SalonDetailModal = ({ salon, onClose, onUpdated }: SalonDetailModalProps) 
               <option value="studio">{t('billing.planStudio')}</option>
             </select>
           </div>
+          <div className="mt-3">
+            <label className="field-label">{t('partners.paymentAmountLabel')}</label>
+            <div className="flex gap-2">
+              <input type="number" min={0} step="0.01" className="field-input py-2.5 flex-1" value={amount}
+                onChange={e => setAmount(e.target.value)} placeholder="0" />
+              <select className="field-input py-2.5 w-28" value={currency} onChange={e => setCurrency(e.target.value)}>
+                {PAYMENT_CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <p className="text-xs text-ink-muted mt-1.5">{t(salon.referral ? 'partners.paymentAmountHintPartner' : 'partners.paymentAmountHint')}</p>
+          </div>
           <div className="flex flex-wrap gap-2 mt-2">
             {PRESETS.map(p => (
               <button
@@ -151,6 +182,11 @@ const SalonDetailModal = ({ salon, onClose, onUpdated }: SalonDetailModalProps) 
           <button onClick={handleSaveSubscription} disabled={subSaving} className="btn btn-primary mt-3">
             {subSaving ? t('platformAdmin.saving') : t('platformAdmin.saveBtn')}
           </button>
+        </div>
+
+        {/* Партнер */}
+        <div className="pt-5 border-t border-line">
+          <SalonPartnerSection salon={salon} onUpdated={onUpdated} />
         </div>
 
         {/* Платні сповіщення клієнтам */}

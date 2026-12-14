@@ -6,8 +6,9 @@ import InvitationsTab from '../components/platform/InvitationsTab';
 import SalonsTab from '../components/platform/SalonsTab';
 import PlatformAnalyticsTab from '../components/platform/PlatformAnalyticsTab';
 import SettingsTab from '../components/platform/SettingsTab';
+import PartnersTab from '../components/platform/PartnersTab';
 
-type Tab = 'invitations' | 'salons' | 'analytics' | 'settings';
+type Tab = 'invitations' | 'salons' | 'partners' | 'analytics' | 'settings';
 
 // Службова панель лише для оператора платформи та колег — керування
 // салонами й запрошеннями. Не пов'язана з salon-логіном (окремий контекст,
@@ -65,6 +66,7 @@ const PlatformAdmin = () => {
   const TABS: { key: Tab; label: string }[] = [
     { key: 'invitations', label: t('platformAdmin.tabInvitations') },
     { key: 'salons', label: t('platformAdmin.tabSalons') },
+    { key: 'partners', label: t('partners.tab') },
     { key: 'analytics', label: t('platformAdmin.tabAnalytics') },
     { key: 'settings', label: t('platformAdmin.tabSettings') },
   ];
@@ -173,6 +175,7 @@ const PlatformAdmin = () => {
 
             {activeTab === 'invitations' && <InvitationsTab />}
             {activeTab === 'salons' && <SalonsTab />}
+            {activeTab === 'partners' && <PartnersTab />}
             {activeTab === 'analytics' && <PlatformAnalyticsTab />}
             {activeTab === 'settings' && <SettingsTab />}
           </div>

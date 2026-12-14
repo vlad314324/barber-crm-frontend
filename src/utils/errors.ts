@@ -18,6 +18,7 @@ const CODE_MESSAGE_KEYS: Record<string, string> = {
   SALON_NOT_FOUND: 'errors.salonNotFound',
   SALON_SLUG_TAKEN: 'errors.salonSlugTaken',
   INVALID_SLUG: 'errors.invalidSlug',
+  PARTNER_INVALID: 'registerSalon.partnerInvalidDesc',
   TENANT_MISMATCH: 'errors.tenantMismatch',
   RESET_TOKEN_INVALID: 'resetPassword.invalidToken',
   PASSWORD_TOO_SHORT: 'resetPassword.passwordTooShort',

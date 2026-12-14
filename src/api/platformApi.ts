@@ -88,11 +88,24 @@ export interface PlatformSalonMessagingUsage {
   suggestedCountry: MessagingCountry;
 }
 
+export interface PlatformSalonReferral {
+  partnerId: string;
+  partnerName: string | null;
+  code: string | null;
+  percent: number;
+  months: number | null;
+  firstOnly: boolean;
+  attributedAt: string | null;
+  firstPaidAt: string | null;
+}
+
 export interface PlatformSalon {
   id: string;
   name: string;
   slug: string;
   ownerEmail: string;
+  ownerPhone?: string | null;
+  referral?: PlatformSalonReferral | null;
   isActive: boolean;
   provisionedAt?: string;
   createdAt: string;
@@ -220,6 +233,85 @@ export interface CreatedInvitation {
   registrationUrl: string;
 }
 
+// ---------- Партнерська програма ----------
+// Суми — у мінорних одиницях валюти (центи, гелери).
+export interface PartnerTotal {
+  currency: string;
+  accrued: number;
+  paid: number;
+  owed: number;
+}
+
+export interface Partner {
+  id: string;
+  name: string;
+  contact: string;
+  code: string;
+  commissionPercent: number;
+  commissionMonths: number | null;
+  commissionFirstOnly: boolean;
+  isActive: boolean;
+  createdAt: string;
+  salonCount: number;
+  totals: PartnerTotal[];
+}
+
+export interface PartnerInput {
+  name?: string;
+  contact?: string;
+  code?: string;
+  commissionPercent?: number;
+  commissionMonths?: number | null;
+  commissionFirstOnly?: boolean;
+  isActive?: boolean;
+}
+
+export interface PartnerSalon {
+  id: string;
+  name: string;
+  slug: string;
+  ownerEmail: string;
+  ownerPhone: string | null;
+  createdAt: string;
+  billingStatus?: PlatformSalon['billingStatus'];
+  plan: 'solo' | 'studio' | null;
+  percent: number;
+  months: number | null;
+  firstOnly: boolean;
+  firstPaidAt: string | null;
+}
+
+export interface PartnerCommission {
+  id: string;
+  salonId: string;
+  salonName: string;
+  source: 'stripe' | 'manual';
+  paidAt: string;
+  baseAmount: number;
+  currency: string;
+  percent: number;
+  amount: number;
+  status: 'pending' | 'paid' | 'void';
+}
+
+export interface PartnerPayout {
+  id: string;
+  currency: string;
+  amount: number;
+  count: number;
+  paidAt: string;
+  note: string;
+}
+
+export interface PartnerDetail {
+  partner: Partner;
+  salons: PartnerSalon[];
+  commissions: PartnerCommission[];
+  payouts: PartnerPayout[];
+}
+
+export const PAYMENT_CURRENCIES = ['CZK', 'PLN', 'EUR', 'UAH', 'USD', 'GBP'] as const;
+
 export const platformAuthApi = {
   login: async (email: string, password: string): Promise<PlatformAuthResponse> =>
     (await platformApi.post('/auth/login', { email, password })).data,
@@ -239,7 +331,7 @@ export const platformAuthApi = {
   createInvitation: async (email: string): Promise<CreatedInvitation> =>
     (await platformApi.post('/invitations', { email })).data,
 
-  updateSubscription: async (id: string, data: { paidAt: string; periodDays: number; plan?: 'solo' | 'studio' }): Promise<PlatformSalon> =>
+  updateSubscription: async (id: string, data: { paidAt: string; periodDays: number; plan?: 'solo' | 'studio'; amount?: number; currency?: string }): Promise<PlatformSalon> =>
     (await platformApi.put(`/salons/${id}/subscription`, data)).data,
 
   updateMessaging: async (id: string, data: Omit<PlatformSalonMessaging, 'credits'>): Promise<PlatformSalon> =>
@@ -275,6 +367,23 @@ export const platformAuthApi = {
 
   getStartupMetrics: async (weeks = 12): Promise<PlatformStartupMetrics> =>
     (await platformApi.get('/analytics/startup-metrics', { params: { weeks } })).data,
+
+  getPartners: async (): Promise<Partner[]> =>
+    (await platformApi.get('/partners')).data,
+  createPartner: async (data: PartnerInput): Promise<Partner> =>
+    (await platformApi.post('/partners', data)).data,
+  updatePartner: async (id: string, data: PartnerInput): Promise<Partner> =>
+    (await platformApi.put(`/partners/${id}`, data)).data,
+  getPartner: async (id: string): Promise<PartnerDetail> =>
+    (await platformApi.get(`/partners/${id}`)).data,
+  markPartnerPaid: async (id: string, currency: string, note?: string): Promise<PartnerPayout> =>
+    (await platformApi.post(`/partners/${id}/payouts`, { currency, note })).data,
+  voidPartnerCommission: async (commissionId: string): Promise<void> => {
+    await platformApi.post(`/partners/commissions/${commissionId}/void`);
+  },
+  // partnerId null — прибрати партнера в салону.
+  setSalonReferral: async (salonId: string, data: { partnerId: string | null; percent?: number; months?: number | null; firstOnly?: boolean }): Promise<PlatformSalon> =>
+    (await platformApi.put(`/salons/${salonId}/referral`, data)).data,
 };
 
 export default platformApi;

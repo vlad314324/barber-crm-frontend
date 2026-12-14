@@ -90,9 +90,21 @@ const SalonsTab = () => {
           <tbody className="divide-y divide-line">
             {visibleSalons.map(s => (
               <tr key={s.id} onClick={() => setSelected(s)} className="cursor-pointer hover:bg-canvas-soft">
-                <td className="py-2 text-ink font-medium">{s.name}</td>
+                <td className="py-2 text-ink font-medium">
+                  {s.name}
+                  {s.referral && (
+                    <span className="ml-2 px-1.5 py-0.5 rounded-xs bg-brand-extra-soft text-brand-dark text-[11px] font-medium">
+                      {s.referral.partnerName || s.referral.code}
+                    </span>
+                  )}
+                </td>
                 <td className="py-2 text-ink-muted">{s.slug}</td>
-                <td className="py-2 text-ink-secondary">{s.ownerEmail}</td>
+                <td className="py-2 text-ink-secondary">
+                  <div>{s.ownerEmail}</div>
+                  {s.ownerPhone && (
+                    <a href={`tel:${s.ownerPhone}`} onClick={e => e.stopPropagation()} className="text-xs text-brand hover:underline">{s.ownerPhone}</a>
+                  )}
+                </td>
                 <td className="py-2"><StatusBadge salon={s} /></td>
                 <td className="py-2 text-ink-muted">{new Date(s.createdAt).toLocaleDateString(lang === 'uk' ? 'uk-UA' : 'en-US')}</td>
               </tr>

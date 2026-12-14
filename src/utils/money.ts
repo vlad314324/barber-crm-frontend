@@ -25,3 +25,13 @@ export function discounted(price: number | undefined, pct: number | null | undef
 export function discounted(price: number | undefined, pct: number | null | undefined) {
   return price === undefined || !pct ? price : Math.round((price * (100 - pct)) / 100);
 }
+
+// Сума в мінорних одиницях (центи, гелери) → "1 234,50 Kč" (партнерські нарахування).
+export const formatMinor = (amount: number, currency: string, lang: string): string => {
+  const locale = lang === 'uk' ? 'uk-UA' : 'en-US';
+  try {
+    return new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 2 }).format(amount / 100);
+  } catch {
+    return `${(amount / 100).toFixed(2)} ${currency}`;
+  }
+};
