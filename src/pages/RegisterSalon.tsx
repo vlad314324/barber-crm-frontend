@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router';
-import { Eye, EyeOff, Handshake, Link2, LogIn } from 'lucide-react';
+import { Eye, EyeOff, Handshake, Link2, LogIn, Info, ArrowUpRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { salonApi } from '../api';
 import { useLocale } from '../i18n/LocaleContext';
@@ -14,6 +14,9 @@ import { getPasswordError } from '../utils/passwordValidation';
 // 32 символи — межа, зумовлена лімітом MongoDB Atlas на довжину назви бази
 // даних (38 байт мінус префікс `salon_`, 6 символів). Див. routes/salonRoutes.js.
 const MAX_SLUG_LEN = 32;
+
+// Сайт про hirnix — та сама кнопка «Дізнатися більше», що на сторінці входу.
+const MARKETING_URL = 'https://hirnix.studio/?utm_source=app&utm_medium=register';
 
 // Без обрізання — потрібно окремо, щоб визначити, чи довелось обрізати
 // (для попередження користувачу), не втрачаючи саму інформацію про це.
@@ -53,6 +56,8 @@ const RegisterSalon = () => {
   const [ownerPassword, setOwnerPassword]   = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [ownerPhone, setOwnerPhone] = useState('');
+  // Пояснення «що таке адреса салону» — за кнопкою «і».
+  const [slugInfoOpen, setSlugInfoOpen] = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [error, setError]     = useState('');
   const [loading, setLoading] = useState(false);
@@ -142,9 +147,13 @@ const RegisterSalon = () => {
     </div>
   );
 
-  const points = viaPartner
-    ? (['heroPoint1', 'heroPoint2', 'heroPointCall'] as const)
-    : (['heroPoint1', 'heroPoint2', 'heroPoint3'] as const);
+  // Ті самі пункти, що на сторінці входу; партнерським — ще «ми зателефонуємо».
+  const points = [
+    t('login.heroPoint1'),
+    t('login.heroPoint2'),
+    t('login.heroPoint3'),
+    ...(viaPartner ? [t('registerSalon.heroPointCall')] : []),
+  ];
 
   return (
     // Той самий макет, що й вхід (pages/Login.tsx): зліва — що дає hirnix,
@@ -162,17 +171,23 @@ const RegisterSalon = () => {
           <div className="w-full flex items-center justify-center gap-12 2xl:gap-16">
             <section className="max-w-xl">
               <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
-                <span className="w-1.5 h-1.5 rounded-full bg-brand" />{t('registerSalon.heroEyebrow')}
+                <span className="w-1.5 h-1.5 rounded-full bg-brand" />{t('login.heroEyebrow')}
               </p>
               <h1 className="mt-4 text-3xl sm:text-4xl xl:text-5xl font-extrabold text-ink leading-[1.08]" style={{ letterSpacing: '-0.03em' }}>
                 {t('registerSalon.heroTitle')}
               </h1>
               <p className="mt-5 text-base sm:text-lg text-ink-secondary leading-relaxed">{t('registerSalon.heroSub')}</p>
               <ul className="mt-6 border-l-2 border-brand pl-4 space-y-2">
-                {points.map(k => (
-                  <li key={k} className="text-sm sm:text-[15px] font-medium text-ink">{t(`registerSalon.${k}`)}</li>
+                {points.map(text => (
+                  <li key={text} className="text-sm sm:text-[15px] font-medium text-ink">{text}</li>
                 ))}
               </ul>
+              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <a href={MARKETING_URL} target="_blank" rel="noopener" className="btn btn-primary !rounded-full px-7 py-3.5 text-base">
+                  {t('login.heroCta')} <ArrowUpRight size={18}/>
+                </a>
+                <span className="text-sm text-ink-muted">{t('login.heroOffer')}</span>
+              </div>
               <div className="lg:hidden mt-10 pb-4 flex justify-center">
                 <LoginShowcase compact />
               </div>
@@ -234,8 +249,23 @@ const RegisterSalon = () => {
                         />
                       </div>
                       <div>
-                        <div className="flex items-baseline justify-between">
-                          <label className="field-label">{t('registerSalon.slugLabel')}</label>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <div className="flex items-center gap-1.5">
+                            <label className="field-label !mb-0" htmlFor="salon-slug">{t('registerSalon.slugLabel')}</label>
+                            <button
+                              type="button"
+                              onClick={() => setSlugInfoOpen(v => !v)}
+                              aria-expanded={slugInfoOpen}
+                              aria-controls="slug-info"
+                              aria-label={t('registerSalon.slugInfoToggle')}
+                              title={t('registerSalon.slugInfoToggle')}
+                              className={`inline-flex items-center justify-center w-5 h-5 rounded-full transition-colors ${
+                                slugInfoOpen ? 'bg-brand text-white' : 'text-ink-muted hover:text-brand'
+                              }`}
+                            >
+                              <Info size={14} />
+                            </button>
+                          </div>
                           <span className={`text-xs ${slug.length >= MAX_SLUG_LEN ? 'text-amber-500 font-medium' : 'text-ink-muted'}`}>
                             {slug.length}/{MAX_SLUG_LEN}
                           </span>
@@ -245,6 +275,7 @@ const RegisterSalon = () => {
                             {window.location.host}/book/
                           </span>
                           <input
+                            id="salon-slug"
                             type="text"
                             className="flex-1 min-w-0 bg-transparent px-3 py-3 text-sm text-ink outline-none placeholder:text-ink-muted dark:placeholder:text-ink-secondary"
                             placeholder={t('registerSalon.slugExample')}
@@ -256,7 +287,11 @@ const RegisterSalon = () => {
                             }}
                           />
                         </div>
-                        <div className="mt-2 rounded-sm bg-canvas-soft border border-line px-3.5 py-3 text-xs text-ink-secondary space-y-2">
+                        {!slugInfoOpen && (
+                          <p className="text-xs text-ink-muted mt-1.5">{t('registerSalon.slugShort')}</p>
+                        )}
+                        {slugInfoOpen && (
+                        <div id="slug-info" className="mt-2 rounded-sm bg-canvas-soft border border-line px-3.5 py-3 text-xs text-ink-secondary space-y-2">
                           <p>{t('registerSalon.slugWhat')}</p>
                           <ul className="space-y-1.5">
                             <li className="flex gap-2">
@@ -274,6 +309,7 @@ const RegisterSalon = () => {
                           <p>{t('registerSalon.slugTip')}</p>
                           <p className="font-medium text-amber-600 dark:text-amber-500">{t('registerSalon.slugPermanent')}</p>
                         </div>
+                        )}
                         {slugTruncated && (
                           <p className="text-xs text-amber-500 mt-1">{t('registerSalon.slugTruncated', { max: MAX_SLUG_LEN })}</p>
                         )}
