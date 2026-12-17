@@ -65,6 +65,7 @@ const Settings = () => {
     bookingOpenUntil: '',
     bookingMinLeadMinutes: 0,
     reviewRequestsEnabled: true,
+    staffBookingConfirmation: false,
     bookingFields: { ...DEFAULT_BOOKING_FIELDS },
   });
 
@@ -109,6 +110,7 @@ const Settings = () => {
         bookingOpenUntil: data.bookingOpenUntil || '',
         bookingMinLeadMinutes: data.bookingMinLeadMinutes || 0,
         reviewRequestsEnabled: data.reviewRequestsEnabled !== false,
+        staffBookingConfirmation: !!data.staffBookingConfirmation,
         bookingFields: { ...DEFAULT_BOOKING_FIELDS, ...(data.bookingFields || {}) },
       });
     }).catch(err => {
@@ -454,6 +456,19 @@ const Settings = () => {
                   <label htmlFor="reviewRequestsEnabled" className="field-label !mb-0">{t('settings.fieldReviewRequests')}</label>
                 </div>
                 <p className="text-xs text-ink-muted mt-1.5">{t('settings.fieldReviewRequestsHint')}</p>
+              </div>
+              <div>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    id="staffBookingConfirmation"
+                    checked={!!settings.staffBookingConfirmation}
+                    onChange={e => setSettings(prev => ({ ...prev, staffBookingConfirmation: e.target.checked }))}
+                    className="w-4 h-4 text-brand rounded flex-shrink-0 focus:ring-brand"
+                  />
+                  <label htmlFor="staffBookingConfirmation" className="field-label !mb-0">{t('settings.fieldStaffBookingConfirmation')}</label>
+                </div>
+                <p className="text-xs text-ink-muted mt-1.5">{t('settings.fieldStaffBookingConfirmationHint')}</p>
               </div>
               <div>
                 <label className="field-label" htmlFor="bookingOpenUntil">{t('settings.fieldBookingOpenUntil')}</label>

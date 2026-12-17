@@ -258,6 +258,20 @@ export interface Appointment {
   // Перенесення: старий запис («Перенесено») → новий, і навпаки.
   rescheduledFrom?: string;
   rescheduledTo?: string;
+  // Що надіслано клієнту по запису (лише в історії клієнта).
+  deliveries?: AppointmentDelivery[];
+}
+
+export type DeliveryKind = 'confirmation' | 'reminder24' | 'reminder2h' | 'rescheduled' | 'cancelled';
+export type DeliveryChannel = 'email' | 'telegram' | 'sms';
+export type DeliveryStatus = 'sent' | 'deferred' | 'delivered' | 'opened' | 'bounced' | 'blocked' | 'spam' | 'failed' | 'skipped';
+
+export interface AppointmentDelivery {
+  kind: DeliveryKind;
+  channel: DeliveryChannel;
+  status: DeliveryStatus;
+  reason: string;
+  at: string;
 }
 
 export interface EmployeeMonthlyEarning {
@@ -490,6 +504,7 @@ export interface ShopSettings {
   // Запрошувати клієнтів залишити відгук після візиту «Виконано»
   reviewRequestsEnabled?: boolean;
   clientTelegramEnabled?: boolean;
+  staffBookingConfirmation?: boolean;
   // Додаткові поля форми бронювання (режим для кожного)
   bookingFields?: BookingFields;
 }

@@ -15,6 +15,7 @@ import { formatPrice } from '../utils/money';
 import { instagramUrl, formatBirthday } from '../utils/clientProfile';
 import BirthdayInput from '../components/BirthdayInput';
 import DiscountOffers from '../components/clients/DiscountOffers';
+import DeliveryStatus from '../components/clients/DeliveryStatus';
 import Pager from '../components/Pager';
 import { usePaged } from '../hooks/usePaged';
 
@@ -348,6 +349,7 @@ const ClientDetails = () => {
                       {a.rescheduledFrom && whenOf(a.rescheduledFrom) && (
                         <div className="text-xs text-ink-muted mt-1">{t('clientDetails.rescheduledFromLine', { when: whenOf(a.rescheduledFrom) })}</div>
                       )}
+                      <DeliveryStatus appointment={a} />
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-ink">
                       {formatPrice(a.totalPrice, currency)}
