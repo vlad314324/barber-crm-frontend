@@ -7,6 +7,7 @@ import SalonsTab from '../components/platform/SalonsTab';
 import PlatformAnalyticsTab from '../components/platform/PlatformAnalyticsTab';
 import SettingsTab from '../components/platform/SettingsTab';
 import PartnersTab from '../components/platform/PartnersTab';
+import MessageHealthBanner from '../components/platform/MessageHealthBanner';
 
 type Tab = 'invitations' | 'salons' | 'partners' | 'analytics' | 'settings';
 
@@ -158,6 +159,8 @@ const PlatformAdmin = () => {
               <p className="text-sm text-white/70">{t('platformAdmin.loggedInAs', { name: admin.name, email: admin.email })}</p>
               <button onClick={logout} className="text-xs text-white/60 hover:text-white">{t('platformAdmin.logout')}</button>
             </div>
+
+            <MessageHealthBanner />
 
             <div className="flex gap-2">
               {TABS.map(tab => (
