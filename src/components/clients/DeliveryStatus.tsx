@@ -20,11 +20,16 @@ const toneOf = (status: Status): Tone => {
 const BADGE: Record<Tone, string> = { good: 'badge-success', neutral: 'badge-muted', bad: 'badge-danger' };
 const DOT: Record<Tone, string> = { good: 'bg-brand', neutral: 'bg-ink-muted', bad: 'bg-red-500' };
 
-const isUpcomingScheduled = (a: Appointment) => {
+// Чи чекати ще нагадування за 24 год: запис «Заплановано» в майбутньому,
+// зроблений щонайменше за 30 год до візиту (те саме правило, що на сервері,
+// config/reminderJob.js). Час приблизний, без поясу салону.
+const REMINDER24_MIN_LEAD_MS = 30 * 60 * 60 * 1000;
+const expectsReminder24 = (a: Appointment) => {
   if (a.status !== 'Scheduled') return false;
   const day = String(a.date).slice(0, 10);
-  // Приблизно (без поясу салону) — лише щоб показати «ще не час».
-  return new Date(`${day}T${a.startTime || '00:00'}:00`).getTime() > Date.now();
+  const start = new Date(`${day}T${a.startTime || '00:00'}:00`).getTime();
+  if (start <= Date.now()) return false;
+  return !a.createdAt || start - new Date(a.createdAt).getTime() >= REMINDER24_MIN_LEAD_MS;
 };
 
 const groupByKind = (list: AppointmentDelivery[]) => {
@@ -47,7 +52,7 @@ export default function DeliveryStatus({ appointment }: { appointment: Appointme
   const { t, lang } = useLocale();
   const [open, setOpen] = useState(false);
   const list = appointment.deliveries || [];
-  const upcoming = isUpcomingScheduled(appointment);
+  const upcoming = expectsReminder24(appointment);
 
   if (!list.length && !upcoming) return <span className="text-sm text-ink-muted">—</span>;
 

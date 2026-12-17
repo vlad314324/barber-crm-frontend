@@ -258,6 +258,7 @@ export interface Appointment {
   // Перенесення: старий запис («Перенесено») → новий, і навпаки.
   rescheduledFrom?: string;
   rescheduledTo?: string;
+  createdAt?: string;
   // Що надіслано клієнту по запису (лише в історії клієнта).
   deliveries?: AppointmentDelivery[];
 }

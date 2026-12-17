@@ -99,6 +99,14 @@ export interface PlatformSalonReferral {
   firstPaidAt: string | null;
 }
 
+// Збої надсилання клієнтам з нашого боку (GET /platform/message-health).
+export interface PlatformMessageHealth {
+  hours: number;
+  count: number;
+  salons: number;
+  last: { channel: 'email' | 'telegram'; detail: string; at: string } | null;
+}
+
 export interface PlatformSalon {
   id: string;
   name: string;
@@ -329,6 +337,9 @@ export const platformAuthApi = {
   // секрету — інтерцептор сам додасть Authorization, якщо він є в сховищі.
   createAdmin: async (data: { name: string; email: string; password: string }, secret?: string): Promise<PlatformAuthResponse> =>
     (await platformApi.post('/admins', data, secret ? { headers: { 'x-platform-secret': secret } } : undefined)).data,
+
+  getMessageHealth: async (): Promise<PlatformMessageHealth> =>
+    (await platformApi.get('/message-health')).data,
 
   getSalons: async (): Promise<PlatformSalon[]> =>
     (await platformApi.get('/salons')).data,
