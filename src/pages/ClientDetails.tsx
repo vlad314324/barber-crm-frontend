@@ -322,6 +322,7 @@ const ClientDetails = () => {
                   <th className="px-6 py-3 text-left">{t('clientDetails.tableService')}</th>
                   <th className="px-6 py-3 text-left">{t('clientDetails.tableBarber')}</th>
                   <th className="px-6 py-3 text-left">{t('clientDetails.tableStatus')}</th>
+                  <th className="px-6 py-3 text-left">{t('deliveries.column')}</th>
                   <th className="px-6 py-3 text-left">{t('clientDetails.tablePrice')}</th>
                 </tr>
               </thead>
@@ -349,6 +350,8 @@ const ClientDetails = () => {
                       {a.rescheduledFrom && whenOf(a.rescheduledFrom) && (
                         <div className="text-xs text-ink-muted mt-1">{t('clientDetails.rescheduledFromLine', { when: whenOf(a.rescheduledFrom) })}</div>
                       )}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
                       <DeliveryStatus appointment={a} />
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-ink">
