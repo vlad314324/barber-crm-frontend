@@ -4,6 +4,7 @@ import { DEFAULT_CURRENCY } from '../constants/currencies';
 import { DurationUnit } from '../utils/duration';
 import { BookingLang, BOOKING_LANGS } from '../i18n/bookingTranslations';
 import { shopCountry, dialCodeOf } from '../utils/shopCountry';
+import type { ShopCountry } from '../api/types';
 
 const DEFAULT_DURATION_UNIT: DurationUnit = 'min';
 const DEFAULT_BOOKING_LANGUAGES: BookingLang[] = ['uk', 'en'];
@@ -22,6 +23,8 @@ interface SettingsContextType {
   defaultBookingLanguage: BookingLang;
   // Телефонний код країни салону ("+420") — за замовчуванням у нових номерах.
   phoneDialCode: string;
+  // Країна салону (Налаштування → Загальні); null — ще не завантажено.
+  country: ShopCountry | null;
   // Дозволяє будь-якому компоненту (напр. сторінці Налаштувань після
   // збереження) примусово перечитати /settings, щоб решта застосунку
   // (уже змонтована — контекст ініціалізується лише раз при старті) одразу
@@ -35,6 +38,7 @@ const SettingsContext = createContext<SettingsContextType>({
   currency: DEFAULT_CURRENCY, serviceRangesEnabled: false, durationUnit: DEFAULT_DURATION_UNIT,
   bookingLanguages: DEFAULT_BOOKING_LANGUAGES, defaultBookingLanguage: DEFAULT_BOOKING_LANGUAGE,
   phoneDialCode: dialCodeOf(shopCountry()),
+  country: null,
   refresh: noopRefresh,
 });
 
@@ -45,6 +49,7 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
   const [bookingLanguages, setBookingLanguages] = useState<BookingLang[]>(DEFAULT_BOOKING_LANGUAGES);
   const [defaultBookingLanguage, setDefaultBookingLanguage] = useState<BookingLang>(DEFAULT_BOOKING_LANGUAGE);
   const [phoneDialCode, setPhoneDialCode] = useState(() => dialCodeOf(shopCountry()));
+  const [country, setCountry] = useState<ShopCountry | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -52,6 +57,7 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
       setCurrency(r.data.currency || DEFAULT_CURRENCY);
       setServiceRangesEnabled(!!r.data.serviceRangesEnabled);
       setPhoneDialCode(dialCodeOf(shopCountry(r.data.phone, r.data.timezone)));
+      setCountry(r.data.country || 'OTHER');
       setDurationUnit(r.data.durationDisplayUnit === 'hours' ? 'hour' : DEFAULT_DURATION_UNIT);
       const langs = (Array.isArray(r.data.bookingLanguages) ? r.data.bookingLanguages : [])
         .filter((l: string): l is BookingLang => (BOOKING_LANGS as readonly string[]).includes(l));
@@ -69,7 +75,7 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => { refresh(); }, [refresh]);
 
   return (
-    <SettingsContext.Provider value={{ currency, serviceRangesEnabled, durationUnit, bookingLanguages, defaultBookingLanguage, phoneDialCode, refresh }}>
+    <SettingsContext.Provider value={{ currency, serviceRangesEnabled, durationUnit, bookingLanguages, defaultBookingLanguage, phoneDialCode, country, refresh }}>
       {children}
     </SettingsContext.Provider>
   );
@@ -81,4 +87,5 @@ export const useShopDurationUnit = () => useContext(SettingsContext).durationUni
 export const useShopBookingLanguages = () => useContext(SettingsContext).bookingLanguages;
 export const useShopDefaultBookingLanguage = () => useContext(SettingsContext).defaultBookingLanguage;
 export const useShopPhoneDialCode = () => useContext(SettingsContext).phoneDialCode;
+export const useShopCountryCode = () => useContext(SettingsContext).country;
 export const useRefreshShopSettings = () => useContext(SettingsContext).refresh;

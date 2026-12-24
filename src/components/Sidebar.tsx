@@ -1,11 +1,12 @@
 import { NavLink, useNavigate } from 'react-router';
 import {
   LayoutDashboard, Users, Calendar,
-  Scissors, BarChart2, Settings, User, LogOut, Sparkles
+  Scissors, BarChart2, Settings, User, LogOut, Sparkles, ReceiptText
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLocale } from '../i18n/LocaleContext';
 import { useOnboardingStatus } from '../hooks/useOnboardingStatus';
+import { useShopCountryCode } from '../context/SettingsContext';
 
 interface SidebarProps { closeSidebar: () => void; }
 
@@ -15,6 +16,8 @@ const Sidebar = ({ closeSidebar }: SidebarProps) => {
   const navigate = useNavigate();
   const isAdmin  = user?.role === 'admin';
   const isBarber = user?.role === 'barber';
+  // Партнерська вкладка Invoicek (рахунки, чеки, EET) — лише для салонів у Чехії.
+  const isCzech = useShopCountryCode() === 'CZ';
   const { loading: onboardingLoading, isComplete: onboardingComplete } = useOnboardingStatus(isAdmin);
   const showOnboardingCta = isAdmin && !onboardingLoading && !onboardingComplete;
 
@@ -35,6 +38,7 @@ const Sidebar = ({ closeSidebar }: SidebarProps) => {
     { name: t('sidebar.nav.appointments'), path: '/appointments',icon: <Calendar size={20}/>,        show: isAdmin || isBarber },
     { name: t('sidebar.nav.employees'),    path: '/employees',   icon: <User size={20}/>,            show: isAdmin },
     { name: t('sidebar.nav.services'),     path: '/services',    icon: <Scissors size={20}/>,        show: isAdmin || isBarber },
+    { name: t('sidebar.nav.documents'),    path: '/documents',   icon: <ReceiptText size={20}/>,     show: isAdmin && isCzech },
     { name: t('sidebar.nav.reports'),      path: '/reports',     icon: <BarChart2 size={20}/>,       show: isAdmin || isBarber },
     { name: t('sidebar.nav.settings'),     path: '/settings',    icon: <Settings size={20}/>,        show: isAdmin || isBarber },
   ].filter(item => item.show);

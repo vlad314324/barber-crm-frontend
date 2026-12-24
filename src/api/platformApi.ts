@@ -100,6 +100,13 @@ export interface PlatformSalonReferral {
 }
 
 // Збої надсилання клієнтам з нашого боку (GET /platform/message-health).
+export type PartnerLinkEvent = 'tab_view' | 'register_click' | 'login_click' | 'app_click' | 'eet_test_click';
+export interface PartnerLinkStats {
+  partner: string;
+  days: number;
+  events: Record<PartnerLinkEvent, { total: number; salons: number }>;
+}
+
 export interface PlatformMessageHealth {
   hours: number;
   count: number;
@@ -337,6 +344,9 @@ export const platformAuthApi = {
   // секрету — інтерцептор сам додасть Authorization, якщо він є в сховищі.
   createAdmin: async (data: { name: string; email: string; password: string }, secret?: string): Promise<PlatformAuthResponse> =>
     (await platformApi.post('/admins', data, secret ? { headers: { 'x-platform-secret': secret } } : undefined)).data,
+
+  getPartnerLinkStats: async (days: number, partner = 'invoicek'): Promise<PartnerLinkStats> =>
+    (await platformApi.get('/partner-links', { params: { partner, days } })).data,
 
   getMessageHealth: async (): Promise<PlatformMessageHealth> =>
     (await platformApi.get('/message-health')).data,

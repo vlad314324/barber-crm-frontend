@@ -6,7 +6,7 @@ import { Settings as SettingsIcon, Clock, Lock, Save, Check, Link2, Palette, Sen
 import api, { authApi, settingsImageApi } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useLocale } from '../i18n/LocaleContext';
-import { BookingFieldMode, BookingFields, ShopSettings, WorkingDay } from '../api/types';
+import { BookingFieldMode, BookingFields, ShopCountry, ShopSettings, SHOP_COUNTRIES, WorkingDay } from '../api/types';
 import { getErrorMessage } from '../utils/errors';
 import { getSiteUrl } from '../utils/siteUrl';
 import { getPasswordError } from '../utils/passwordValidation';
@@ -58,7 +58,7 @@ const Settings = () => {
     latitude: null, longitude: null, websiteUrl: '',
     workingHours: {},
     bookingLanguages: ['uk', 'en'], defaultBookingLanguage: 'uk',
-    currency: 'UAH', timezone: 'Europe/Kyiv',
+    currency: 'UAH', timezone: 'Europe/Kyiv', country: 'UA',
     serviceRangesEnabled: false,
     durationDisplayUnit: 'minutes',
     bookingGroupByCategory: false,
@@ -104,6 +104,7 @@ const Settings = () => {
         defaultBookingLanguage: data.defaultBookingLanguage || 'uk',
         currency: data.currency || 'UAH',
         timezone: data.timezone || 'Europe/Kyiv',
+        country: data.country || 'OTHER',
         serviceRangesEnabled: !!data.serviceRangesEnabled,
         durationDisplayUnit: data.durationDisplayUnit === 'hours' ? 'hours' : 'minutes',
         bookingGroupByCategory: !!data.bookingGroupByCategory,
@@ -392,6 +393,19 @@ const Settings = () => {
                   />
                 </div>
                 <p className="text-xs text-ink-muted mt-1.5">{t('settings.coordinatesHint')}</p>
+              </div>
+              <div>
+                <label className="field-label">{t('settings.fieldCountry')}</label>
+                <select
+                  value={settings.country || 'OTHER'}
+                  onChange={e => setSettings(prev => ({ ...prev, country: e.target.value as ShopCountry }))}
+                  className="field-input"
+                >
+                  {SHOP_COUNTRIES.map(c => (
+                    <option key={c} value={c}>{t(`settings.country${c}`)}</option>
+                  ))}
+                </select>
+                <p className="text-xs text-ink-muted mt-1.5">{t('settings.fieldCountryHint')}</p>
               </div>
               <div>
                 <label className="field-label">{t('settings.fieldCurrency')}</label>
