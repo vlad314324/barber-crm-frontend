@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocale } from '../../i18n/LocaleContext';
 import { platformAuthApi, PlatformAnalyticsOverview } from '../../api/platformApi';
 import PlatformStartupMetricsSection from './PlatformStartupMetricsSection';
+import PartnerLinkStatsSection from './PartnerLinkStatsSection';
 
 const DAY_OPTIONS = [7, 30, 90] as const;
 
@@ -104,6 +105,10 @@ const PlatformAnalyticsTab = () => {
             </div>
           </>
         )}
+      </div>
+
+      <div className="ds-card p-6">
+        <PartnerLinkStatsSection days={days} />
       </div>
 
       <div className="ds-card p-6">

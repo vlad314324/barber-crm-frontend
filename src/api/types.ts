@@ -494,6 +494,8 @@ export interface ShopSettings {
   defaultBookingLanguage?: string;
   currency?: string;
   timezone?: string;
+  // Країна салону; поки не обрана — API віддає виведену з часового поясу
+  country?: ShopCountry;
   serviceRangesEnabled?: boolean;
   durationDisplayUnit?: 'minutes' | 'hours';
   // Групувати послуги за категоріями (розкривні секції) на сторінці бронювання
@@ -552,6 +554,9 @@ export interface PublicBookingSettings {
   // Онлайн-запис вимкнено (неоплачена підписка салону)
   bookingDisabled?: boolean;
 }
+
+export type ShopCountry = 'UA' | 'CZ' | 'PL' | 'DE' | 'OTHER';
+export const SHOP_COUNTRIES: ShopCountry[] = ['UA', 'CZ', 'PL', 'DE', 'OTHER'];
 
 // Баланс повідомлень салону (GET /messaging-credits)
 export type SmsKind = 'confirmation' | 'rescheduled' | 'cancelled' | 'reminder24' | 'reminder2h';

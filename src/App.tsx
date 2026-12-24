@@ -22,6 +22,7 @@ const Employees = lazy(() => import('./pages/Employees'));
 const EmployeeDetails = lazy(() => import('./pages/EmployeeDetails'));
 const Services = lazy(() => import('./pages/Services'));
 const Reports = lazy(() => import('./pages/Reports'));
+const InvoicekPage = lazy(() => import('./pages/InvoicekPage'));
 const Settings = lazy(() => import('./pages/Settings'));
 const OnboardingGuide = lazy(() => import('./pages/OnboardingGuide'));
 const BookingPage = lazy(() => import('./pages/BookingPage'));
@@ -86,6 +87,11 @@ function App() {
             <Route path="services" element={
               <ProtectedRoute allowedRoles={['admin', 'barber']}>
                 <Services />
+              </ProtectedRoute>
+            }/>
+            <Route path="documents" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <InvoicekPage />
               </ProtectedRoute>
             }/>
             <Route path="reports" element={
