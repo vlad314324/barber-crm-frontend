@@ -33,7 +33,9 @@ interface ExternalLinkProps {
   newTabLabel: string;
 }
 const ExternalLink = ({ href, onClick, className, children, newTabLabel }: ExternalLinkProps) => (
-  <a href={href} target="_blank" rel="noopener" onClick={onClick} className={className}>
+  // relative: інакше sr-only (position:absolute) виходить за прокручуваний
+  // <main> і розтягує всю сторінку — внизу з'являлось порожнє поле.
+  <a href={href} target="_blank" rel="noopener" onClick={onClick} className={`relative ${className}`}>
     {children}
     <ArrowUpRight size={18} aria-hidden="true" />
     <span className="sr-only">({newTabLabel})</span>
@@ -212,7 +214,7 @@ const InvoicekPage = () => {
                 <>
                   {' '}
                   <a href={eetTestUrl(lang)} target="_blank" rel="noopener" onClick={() => track('eet_test_click', lang)}
-                    className="inline-flex items-center gap-0.5 font-semibold text-brand-dark hover:underline">
+                    className="relative inline-flex items-center gap-0.5 font-semibold text-brand-dark hover:underline">
                     {t('invoicek.eetTest')} <ArrowUpRight size={15} aria-hidden="true" />
                     <span className="sr-only">({newTab})</span>
                   </a>
