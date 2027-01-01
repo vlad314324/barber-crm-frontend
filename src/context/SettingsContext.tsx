@@ -25,6 +25,8 @@ interface SettingsContextType {
   phoneDialCode: string;
   // Країна салону (Налаштування → Загальні); null — ще не завантажено.
   country: ShopCountry | null;
+  // Салон не сховав вкладку Invoicek у Налаштуваннях.
+  invoicekTabEnabled: boolean;
   // Дозволяє будь-якому компоненту (напр. сторінці Налаштувань після
   // збереження) примусово перечитати /settings, щоб решта застосунку
   // (уже змонтована — контекст ініціалізується лише раз при старті) одразу
@@ -39,6 +41,7 @@ const SettingsContext = createContext<SettingsContextType>({
   bookingLanguages: DEFAULT_BOOKING_LANGUAGES, defaultBookingLanguage: DEFAULT_BOOKING_LANGUAGE,
   phoneDialCode: dialCodeOf(shopCountry()),
   country: null,
+  invoicekTabEnabled: true,
   refresh: noopRefresh,
 });
 
@@ -50,6 +53,7 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
   const [defaultBookingLanguage, setDefaultBookingLanguage] = useState<BookingLang>(DEFAULT_BOOKING_LANGUAGE);
   const [phoneDialCode, setPhoneDialCode] = useState(() => dialCodeOf(shopCountry()));
   const [country, setCountry] = useState<ShopCountry | null>(null);
+  const [invoicekTabEnabled, setInvoicekTabEnabled] = useState(true);
 
   const refresh = useCallback(async () => {
     try {
@@ -58,6 +62,7 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
       setServiceRangesEnabled(!!r.data.serviceRangesEnabled);
       setPhoneDialCode(dialCodeOf(shopCountry(r.data.phone, r.data.timezone)));
       setCountry(r.data.country || 'OTHER');
+      setInvoicekTabEnabled(r.data.invoicekTabEnabled !== false);
       setDurationUnit(r.data.durationDisplayUnit === 'hours' ? 'hour' : DEFAULT_DURATION_UNIT);
       const langs = (Array.isArray(r.data.bookingLanguages) ? r.data.bookingLanguages : [])
         .filter((l: string): l is BookingLang => (BOOKING_LANGS as readonly string[]).includes(l));
@@ -75,7 +80,7 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => { refresh(); }, [refresh]);
 
   return (
-    <SettingsContext.Provider value={{ currency, serviceRangesEnabled, durationUnit, bookingLanguages, defaultBookingLanguage, phoneDialCode, country, refresh }}>
+    <SettingsContext.Provider value={{ currency, serviceRangesEnabled, durationUnit, bookingLanguages, defaultBookingLanguage, phoneDialCode, country, invoicekTabEnabled, refresh }}>
       {children}
     </SettingsContext.Provider>
   );
@@ -88,4 +93,9 @@ export const useShopBookingLanguages = () => useContext(SettingsContext).booking
 export const useShopDefaultBookingLanguage = () => useContext(SettingsContext).defaultBookingLanguage;
 export const useShopPhoneDialCode = () => useContext(SettingsContext).phoneDialCode;
 export const useShopCountryCode = () => useContext(SettingsContext).country;
+// Показувати вкладку Invoicek: null — налаштування ще вантажаться.
+export const useInvoicekTabVisible = (): boolean | null => {
+  const { country, invoicekTabEnabled } = useContext(SettingsContext);
+  return country === null ? null : country === 'CZ' && invoicekTabEnabled;
+};
 export const useRefreshShopSettings = () => useContext(SettingsContext).refresh;

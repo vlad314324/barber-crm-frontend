@@ -58,7 +58,7 @@ const Settings = () => {
     latitude: null, longitude: null, websiteUrl: '',
     workingHours: {},
     bookingLanguages: ['uk', 'en'], defaultBookingLanguage: 'uk',
-    currency: 'UAH', timezone: 'Europe/Kyiv', country: 'UA',
+    currency: 'UAH', timezone: 'Europe/Kyiv', country: 'UA', invoicekTabEnabled: true,
     serviceRangesEnabled: false,
     durationDisplayUnit: 'minutes',
     bookingGroupByCategory: false,
@@ -105,6 +105,7 @@ const Settings = () => {
         currency: data.currency || 'UAH',
         timezone: data.timezone || 'Europe/Kyiv',
         country: data.country || 'OTHER',
+        invoicekTabEnabled: data.invoicekTabEnabled !== false,
         serviceRangesEnabled: !!data.serviceRangesEnabled,
         durationDisplayUnit: data.durationDisplayUnit === 'hours' ? 'hours' : 'minutes',
         bookingGroupByCategory: !!data.bookingGroupByCategory,
@@ -484,6 +485,22 @@ const Settings = () => {
                 </div>
                 <p className="text-xs text-ink-muted mt-1.5">{t('settings.fieldStaffBookingConfirmationHint')}</p>
               </div>
+              {/* Вкладка Invoicek існує лише для салонів у Чехії — тож і перемикач. */}
+              {settings.country === 'CZ' && (
+                <div>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      id="invoicekTabEnabled"
+                      checked={settings.invoicekTabEnabled !== false}
+                      onChange={e => setSettings(prev => ({ ...prev, invoicekTabEnabled: e.target.checked }))}
+                      className="w-4 h-4 text-brand rounded flex-shrink-0 focus:ring-brand"
+                    />
+                    <label htmlFor="invoicekTabEnabled" className="field-label !mb-0">{t('settings.fieldInvoicekTab')}</label>
+                  </div>
+                  <p className="text-xs text-ink-muted mt-1.5">{t('settings.fieldInvoicekTabHint')}</p>
+                </div>
+              )}
               <div>
                 <label className="field-label" htmlFor="bookingOpenUntil">{t('settings.fieldBookingOpenUntil')}</label>
                 <div className="flex items-center gap-2">

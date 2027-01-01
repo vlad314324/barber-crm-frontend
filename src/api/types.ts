@@ -496,6 +496,8 @@ export interface ShopSettings {
   timezone?: string;
   // Країна салону; поки не обрана — API віддає виведену з часового поясу
   country?: ShopCountry;
+  // Вкладка «Рахунки та EET» (Invoicek) у меню — лише для CZ, можна сховати
+  invoicekTabEnabled?: boolean;
   serviceRangesEnabled?: boolean;
   durationDisplayUnit?: 'minutes' | 'hours';
   // Групувати послуги за категоріями (розкривні секції) на сторінці бронювання

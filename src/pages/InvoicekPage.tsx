@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import api from '../api';
 import { useLocale } from '../i18n/LocaleContext';
-import { useShopCountryCode } from '../context/SettingsContext';
+import { useInvoicekTabVisible } from '../context/SettingsContext';
 import InvoicekLogo from '../components/invoicek/InvoicekLogo';
 
 // Партнерська вкладка «Рахунки та EET»: лише пояснення й посилання в
@@ -44,17 +44,17 @@ const ExternalLink = ({ href, onClick, className, children, newTabLabel }: Exter
 
 const InvoicekPage = () => {
   const { t, lang } = useLocale();
-  const country = useShopCountryCode();
+  const visible = useInvoicekTabVisible();
   const viewed = useRef(false);
 
   useEffect(() => {
-    if (country !== 'CZ' || viewed.current) return;
+    if (!visible || viewed.current) return;
     viewed.current = true;
     track('tab_view', lang);
-  }, [country, lang]);
+  }, [visible, lang]);
 
-  if (country === null) return null; // налаштування ще вантажаться
-  if (country !== 'CZ') return <Navigate to="/" replace />;
+  if (visible === null) return null; // налаштування ще вантажаться
+  if (!visible) return <Navigate to="/" replace />;
 
   const newTab = t('invoicek.newTab');
   const features = [
